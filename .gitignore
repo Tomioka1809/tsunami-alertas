@@ -1,0 +1,11 @@
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+.venv/
+.env
+paper/*.pdf
+paper/*.aux
+paper/*.log
+paper/*.bbl
+paper/*.blg
+paper/*.out

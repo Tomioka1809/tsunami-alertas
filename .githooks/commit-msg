@@ -1,0 +1,13 @@
+#!/bin/sh
+# Quita las atribuciones de IA del mensaje de commit (regla del proyecto: sin coautores IA).
+# Activar una vez por clon:  git config core.hooksPath .githooks
+msg="$1"
+tmp="$msg.tmp.$$"
+grep -v -i -E \
+  -e '^[[:space:]]*co-authored-by:.*(claude|anthropic|openai|codex|gpt|chatgpt|gemini|google-labs|antigravity|copilot|orca|cursor|noreply@anthropic|bot\b)' \
+  -e '(generated|created|written) (with|by) .*(claude|ai|codex|gemini|copilot|chatgpt|orca)' \
+  -e '^[[:space:]]*🤖' \
+  "$msg" > "$tmp"
+# quitar líneas en blanco sobrantes al final
+sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' "$tmp" > "$msg"
+rm -f "$tmp"
