@@ -1,6 +1,6 @@
 # Propuesta final conjunta: regresión logística y umbral
 
-**Estado: aprobada por Eduardo y tomioka1809 el 2026-12-23** (2 de 3: modelo, entradas, rejilla y umbral de una partición; Luis votó lo mismo en el PR #7). Eduardo indicó que esta versión sea la propuesta conjunta de referencia. La propuesta conjunta de la rama de Luis queda como antecedente, no como documento elegido. La aprobación de Eduardo no autoriza evaluar el conjunto de prueba. Comparación de las propuestas de Eduardo/Codex (`codex/propuesta-modelo-final`, commit `0c7c35d`), Luis (`luis/propuesta-modelo-final`, `82515a6`) y tomioka1809 (`tomioka1809/propuesta-modelo-final`, `655a625`). Aprobar esta propuesta no autoriza la evaluación en prueba: esta requiere aprobación expresa y separada de los tres integrantes.
+**Estado: aprobada por Eduardo, tomioka1809 y Luis el 2026-12-23** (los tres: modelo, entradas, rejilla y umbral de una partición). Eduardo indicó que esta versión sea la propuesta conjunta de referencia. La propuesta conjunta de la rama de Luis queda como antecedente, no como documento elegido. La aprobación de Eduardo no autoriza evaluar el conjunto de prueba. Comparación de las propuestas de Eduardo/Codex (`codex/propuesta-modelo-final`, commit `0c7c35d`), Luis (`luis/propuesta-modelo-final`, `82515a6`) y tomioka1809 (`tomioka1809/propuesta-modelo-final`, `655a625`). Aprobar esta propuesta no autoriza la evaluación en prueba: esta requiere aprobación expresa y separada de los tres integrantes.
 
 ## Comparación y verificación
 
