@@ -40,7 +40,65 @@ Los datos provienen del catálogo del Servicio Geológico de los Estados Unidos 
 Pendiente.
 
 \section{Aplicación de la solución}
-Pendiente.
+% Fuentes: resultados/e2_*.json, b_*.json, c_svm_rbf.json y modelo_final.json.
+La solución se implementó en Python con scikit-learn 1.7.1 \citep{pedregosa2011} e imbalanced-learn 0.14.2 \citep{lemaitre2017}. Las particiones, el preprocesamiento y la evaluación se definieron en un código común, de modo que todos los modelos se comparan sobre los mismos datos. Todas las cifras de esta sección provienen del conjunto de entrenamiento.
+
+\subsection{Datos y particiones}
+De los 8\,000 eventos, 6\,400 se destinaron a entrenamiento (167 con marca, el 2,6\,\%) y 1\,600 a prueba (42 con marca), con una división estratificada. El entrenamiento se repartió en cinco particiones fijas. El conjunto de prueba no interviene en la selección de modelos, hiperparámetros ni umbral; sin embargo, se consultó en una versión anterior del trabajo, por lo que no es plenamente independiente.
+
+\subsection{Preprocesamiento y variables}
+Se usan 12 variables originales: magnitud, profundidad, latitud, longitud, número de estaciones (\texttt{nst}), \texttt{gap}, \texttt{dmin}, \texttt{rms}, error horizontal, error de profundidad, error de magnitud y tipo de magnitud. La profundidad entra como $\log(1+\mathrm{profundidad})$ y se añade una variable derivada, igual a la magnitud si la profundidad es menor que 70~km y cero en otro caso. Cuando falta \texttt{nst}, se reconstruye a partir de \texttt{magNst}, que no entra al modelo por separado.
+
+En entrenamiento hay valores faltantes en siete variables, entre 108 y 139 por variable. Se imputan con la mediana, salvo \texttt{gap} y \texttt{rms}, que usan la media. En \texttt{dmin} y en los tres errores se recorta la cola derecha en el percentil 99. Las variables numéricas se escalan de forma robusta y el tipo de magnitud se codifica con variables indicadoras. Todas las transformaciones que aprenden de los datos se ajustan solo con la parte de ajuste de cada partición, lo que evita la fuga de información.
+
+\subsection{Modelos y ajuste}
+Como referencias se usaron un clasificador que predice la prevalencia (PR-AUC 0,026) y la regla de magnitud mínima 5,5 y profundidad menor que 70~km (PR-AUC 0,201; 663 falsas alarmas). La regla es optimista, porque sus cortes se eligieron observando todos los datos. Se entrenaron cuatro modelos: regresión logística, random forest \citep{breiman2001}, gradient boosting basado en histogramas y máquina de vectores de soporte (SVM) con kernel radial \citep{cortes1995}.
+
+Los hiperparámetros se eligieron con validación cruzada anidada: una validación interna de tres particiones selecciona, por PR-AUC, entre los valores de la Tabla~\ref{tab:rejillas}, y las cinco particiones externas miden el resultado. Así, la partición que califica no participa en la elección.
+
+\begin{table}[htbp]
+\caption{Valores de hiperparámetros explorados.}
+\label{tab:rejillas}
+\centering\footnotesize
+\begin{tabular}{ll}
+\toprule
+Modelo & Valores \\
+\midrule
+Regresión logística & $C \in \{0{,}1;\, 1\}$ \\
+Random forest (200 árboles) & hoja mín. 5 o 10; prof. 5 o libre \\
+Gradient boosting & 7 o 15 hojas; L2 0 o 1 \\
+SVM radial & $C \in \{0{,}1;\, 1;\, 10\}$; $\gamma$ ``scale'' o 0,1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tratamiento del desbalance}
+Se compararon tres estrategias en la regresión logística y en el mejor modelo no lineal (random forest): no modificar los datos, ponderar las clases y sobremuestrear con SMOTENC, una variante de SMOTE \citep{chawla2002} que admite variables categóricas. El sobremuestreo se aplica solo dentro de cada ajuste. La Tabla~\ref{tab:desbalance} muestra los resultados.
+
+\begin{table}[htbp]
+\caption{Estrategias de desbalance. FN, FP y Brier con el umbral elegido para una sensibilidad interna de 0,90.}
+\label{tab:desbalance}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Modelo y estrategia & PR-AUC & FN & FP & Brier \\
+\midrule
+Logística, sin cambios & 0,712 & 16 & 233 & 0,013 \\
+Logística, ponderada & 0,709 & 16 & 270 & 0,044 \\
+Logística, SMOTENC & 0,721 & 14 & 271 & 0,038 \\
+Random forest, sin cambios & 0,710 & 17 & 258 & 0,013 \\
+Random forest, ponderado & 0,685 & 16 & 213 & 0,018 \\
+Random forest, SMOTENC & 0,603 & 12 & 250 & 0,028 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ninguna estrategia mejora el PR-AUC más allá de la variación entre particiones, y ambas empeoran el error de las probabilidades (Brier). El random forest ponderado reduce las falsas alarmas en esta comparación, pero la ventaja se invierte al elegir el umbral con cinco particiones internas, por lo que no se considera estable. Se mantuvieron los datos sin modificar.
+
+\subsection{Selección y modelo final}
+Antes de comparar se fijó que otro modelo reemplazaría a la regresión logística solo si superaba su PR-AUC media en más que su desviación entre particiones, es decir, si pasaba de 0,764. La logística obtuvo $0{,}712 \pm 0{,}052$, random forest 0,710, gradient boosting 0,695 y la SVM 0,640; se conservó la logística.
+
+El modelo final se ajustó con los 6\,400 eventos y resultó $C=1$. Para fijar un único umbral se obtuvo, para cada evento, la probabilidad de un modelo que no lo usó en su ajuste, y se tomó el mayor umbral con sensibilidad de al menos 0,90: 0,0798. En la validación cruzada externa, este procedimiento alcanza una sensibilidad de 0,904 y una precisión de 0,393, con 16 omisiones y 233 falsas alarmas. La sensibilidad por partición va de 0,73 a 0,97, de modo que el objetivo de 0,90 no está garantizado. Al repetir la elección con 20 particiones distintas, el umbral varió entre 0,063 y 0,091. El modelo, el umbral y las versiones quedaron registrados antes de la evaluación final en prueba.
 
 \section{Interpretación de resultados}
 Pendiente.
