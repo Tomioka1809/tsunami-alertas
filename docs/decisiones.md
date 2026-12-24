@@ -9,3 +9,5 @@
 | 2026-12-23, aprueban tomioka1809 y Eduardo | 12 variables originales, sin ponderación y umbral por recall >= 0,90 | 3 variables, `class_weight`, umbral 0,5 | Ver `auditoria-notebook01.md` |
 | 2026-12-23, aprueban tomioka1809 y Eduardo | Logística, RF, HGB y SVM; otro modelo reemplaza a la logística solo si supera su PR-AUC en más que su desviación | Tres modelos; elegir el mayor PR-AUC | `propuestas/entrega2/final.md` |
 | 2026-12-23 | Reparto por sorteo: A Eduardo, B tomioka1809, C el tercer integrante | Elegir cada uno | Pedido del integrante |
+| 2026-12-23, propone DavidMC-777 (PR #5), aprueban Eduardo y tomioka1809 | scikit-learn 1.7.1 como versión común | 1.10.0 (PR #3 y #4) | Las cifras de la comparación se reproducen con ella; la conclusión es igual con las dos |
+| 2026-12-23, propone DavidMC-777 (PR #5), aprueban Eduardo y tomioka1809 | En la Entrega 2 el umbral se elige con 3 folds internos (la auditoría sigue con 5) | 5 folds | Mismos folds que la búsqueda interna; no cambia la selección de modelo |

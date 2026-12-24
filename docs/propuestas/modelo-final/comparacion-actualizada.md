@@ -54,7 +54,7 @@ El aumento de 1110 a 1396 se debe casi todo al número de folds del umbral, no a
 
 **Boosting:** supera a la logística en 4 de 5 folds por 0,013 o menos y pierde 0,116 en el primero; su media queda 0,016 por debajo. Sigue sin cumplir el criterio.
 
-**Entorno propuesto (pendiente de 2 de 3):** scikit-learn 1.7.1. `requirements.txt` apunta ahora a `requirements-modelos-verificados.txt`, así que el CI usa el entorno de esta comparación.
+**Entorno (aprobado, ver `decisiones.md`):** scikit-learn 1.7.1. `requirements.txt` apunta ahora a `requirements-modelos-verificados.txt`, así que el CI usa el entorno de esta comparación.
 
 | PR-AUC | 1.7.1 | 1.10.0 (PR 3 y 4) |
 |---|---:|---:|
@@ -67,3 +67,19 @@ El aumento de 1110 a 1396 se debe casi todo al número de folds del umbral, no a
 Luis pidió la versión con mejor resultado, y es la 1.7.1. Esa diferencia no demuestra que el modelo sea mejor: es menor que la variación entre folds y la conclusión es la misma con las dos. El motivo para fijarla es que todas las cifras de esta comparación se reprodujeron con ella.
 
 **Pendiente:** la sección del paper del PR 4 usa 5 folds para el umbral y scikit-learn 1.10.0; debe actualizarse si se adopta esta comparación.
+
+## Revisión de las lecturas del notebook 03 (tomioka1809)
+
+Entorno limpio (Python 3.13, scikit-learn 1.7.1): 6 pruebas pasan y los notebooks 01 a 04 corren sin errores. Las cifras de las lecturas del notebook 03 coinciden con sus salidas.
+
+Umbral con 3 y con 5 folds internos (FN / FP), sin pesos salvo que se indique:
+
+| Modelo | 3 folds | 5 folds |
+|---|---:|---:|
+| Logística | 16 / 233 | 17 / 225 |
+| Random forest | 17 / 258 | 17 / 238 |
+| Random forest ponderado | 16 / 213 | 17 / 254 |
+
+La logística da menos falsas alarmas que random forest sin pesos en ambos casos. La ventaja del ponderado sobre el de sin pesos solo aparece con 3 folds, y así se indica ahora en el notebook.
+
+Al reejecutar el notebook 01 con 1.7.1, las métricas de `notebook_*.json` no cambian; los archivos versionados siguen diciendo 1.10.0 en el campo `sklearn`.
