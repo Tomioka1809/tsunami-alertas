@@ -57,6 +57,11 @@ def calibracion_y_umbral(modelo):
             "precision": float(vp / (vp + fp)), "fn": int(fn), "fp": int(fp)}
 
 
+def modelo_calibrado():
+    """Calibra el pipeline completo dentro de cada fold de calibración."""
+    return CalibratedClassifierCV(estimator=construir("originales_12"), cv=5)
+
+
 def main():
     sin_pesos = LogisticRegression(max_iter=5000)
     experimentos = {
@@ -72,8 +77,7 @@ def main():
     variantes = {
         "ponderada": construir("originales_12"),
         "sin_pesos": construir("originales_12", sin_pesos),
-        "calibrada": construir("originales_12", CalibratedClassifierCV(
-            LogisticRegression(max_iter=5000, class_weight="balanced"), cv=5)),
+        "calibrada": modelo_calibrado(),
     }
     salida = {n: calibracion_y_umbral(m) for n, m in variantes.items()}
     (DIR_RESULTADOS / "auditoria_calibracion.json").write_text(json.dumps(salida, indent=1))

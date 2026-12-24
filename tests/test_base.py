@@ -55,3 +55,18 @@ def test_modelo_usa_al_menos_8_variables_originales():
     X, y, _ = cargar_train()
     modelo = construir("originales_12").fit(X, y)
     assert modelo.predict_proba(X.head()).shape == (5, 2)
+
+
+def test_calibracion_incluye_preprocesamiento_en_cada_fold():
+    from sklearn.calibration import CalibratedClassifierCV
+    from tsunami.auditoria import modelo_calibrado
+
+    modelo = modelo_calibrado()
+    assert isinstance(modelo, CalibratedClassifierCV)
+    assert isinstance(modelo.estimator, Pipeline)
+    assert list(modelo.estimator.named_steps) == ["derivar", "preprocesar", "clf"]
+    X, y, _ = cargar_train()
+    modelo.fit(X, y)
+    assert np.isfinite(modelo.predict_proba(X.iloc[:5])).all()
+    assert all(hasattr(c.estimator.named_steps["preprocesar"], "transformers_")
+               for c in modelo.calibrated_classifiers_)
