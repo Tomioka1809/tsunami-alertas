@@ -67,13 +67,23 @@ def cargar_modelo_final():
     for nombre, ruta in (("dataset", RUTA_DATOS), ("particiones", RUTA_PARTICIONES)):
         if _sha256(ruta) != guardado["datos"][f"sha256_{nombre}"]:
             raise RuntimeError(f"Cambió el archivo de {nombre}: el modelo congelado no es válido.")
-    modelo, umbral, _ = ajustar()
+    versiones = {"scikit-learn": sklearn.__version__, "numpy": np.__version__,
+                 "pandas": pd.__version__, "imbalanced-learn": imblearn.__version__}
+    if versiones != guardado.get("versiones"):
+        raise RuntimeError("Las versiones no coinciden con el modelo congelado.")
+    if _hashes_codigo() != guardado.get("sha256_codigo"):
+        raise RuntimeError("El código del modelo ha cambiado desde el congelamiento.")
+    X, _, _ = cargar_train()
+    modelo, umbral, oof = ajustar()
     coeficientes = _coeficientes(modelo)
     iguales = (modelo.best_params_ == guardado["parametros"]
+               and np.isclose(modelo.best_estimator_.named_steps["clf"].intercept_[0], guardado["intercepto"], rtol=0, atol=1e-10)
+               and np.allclose(oof, guardado["probabilidad_oof"], rtol=1e-8, atol=1e-10)
+               and np.allclose(modelo.predict_proba(X)[:, 1], guardado["probabilidad_train_modelo"], rtol=1e-8, atol=1e-10)
                and coeficientes.keys() == guardado["coeficientes"].keys()
                and np.allclose(list(coeficientes.values()),
                                [guardado["coeficientes"][k] for k in coeficientes], atol=1e-3)
-               and np.isclose(umbral, guardado["umbral"], atol=1e-4))
+               and np.isclose(umbral, guardado["umbral"], rtol=0, atol=1e-12))
     if not iguales:
         raise RuntimeError(f"El reajuste no coincide con el modelo congelado (scikit-learn "
                            f"{sklearn.__version__}; congelado con {guardado['versiones']['scikit-learn']}).")
@@ -82,7 +92,16 @@ def cargar_modelo_final():
 
 
 def _sha256(ruta):
-    return hashlib.sha256(ruta.read_bytes()).hexdigest()
+    contenido = ruta.read_bytes()
+    # Git puede convertir finales de línea sin cambiar los datos CSV o el código.
+    if ruta.suffix.lower() in (".csv", ".py"):
+        contenido = contenido.replace(b"\r\n", b"\n")
+    return hashlib.sha256(contenido).hexdigest()
+
+
+def _hashes_codigo():
+    archivos = ("datos.py", "modelos.py", "auditoria.py", "modelo_final.py")
+    return {nombre: _sha256(RAIZ / "src" / "tsunami" / nombre) for nombre in archivos}
 
 
 def _coeficientes(modelo):
@@ -145,6 +164,8 @@ def main():
         "procedimiento": {"conjunto": CONJUNTO, "rejilla": REJILLA, "scoring": "average_precision",
                           "folds": 3, "semilla": SEMILLA, "recall_minimo": RECALL_MINIMO,
                           "regla": "positivo si probabilidad >= umbral"},
+        "sha256_codigo": _hashes_codigo(),
+        "probabilidad_train_modelo": modelo.predict_proba(X)[:, 1].tolist(),
         "parametros": modelo.best_params_,
         "umbral": umbral,
         "intercepto": float(modelo.best_estimator_.named_steps["clf"].intercept_[0]),
