@@ -43,7 +43,68 @@ Pendiente.
 Pendiente.
 
 \section{Interpretación de resultados}
-Pendiente.
+% Fuentes: resultados/c_*.json (notebook 04) y resultados/b_*.json (notebook 03, PR 3).
+Todas las cifras de esta sección provienen de la validación cruzada sobre los 6\,400 eventos de entrenamiento, 167 de ellos con marca. El conjunto de prueba no se usó.
+
+\subsection{Comparación de modelos}
+La Tabla~\ref{tab:modelos} resume los cuatro modelos con ajuste anidado. Se fijó de antemano que otro modelo reemplazaría a la regresión logística solo si superaba su PR-AUC media en más que su desviación entre particiones (0,052). Ninguno lo logra: random forest queda prácticamente igual, y la SVM con kernel RBF obtiene un valor menor en las cinco particiones, con una diferencia media de $-0{,}072$.
+
+\begin{table}[htbp]
+\caption{Desempeño en validación cruzada (media $\pm$ desviación de PR-AUC). Precisión, FN y FP con el umbral elegido para una sensibilidad interna de 0,90.}
+\label{tab:modelos}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Modelo & PR-AUC & Precisión & FN & FP \\
+\midrule
+Regresión logística & $0{,}712 \pm 0{,}052$ & 0,400 & 17 & 225 \\
+Random forest & $0{,}710 \pm 0{,}082$ & 0,387 & 17 & 238 \\
+Gradient boosting & $0{,}679 \pm 0{,}080$ & -- & -- & -- \\
+SVM RBF & $0{,}640 \pm 0{,}076$ & 0,119 & 17 & 1\,110 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize El umbral de gradient boosting no se evaluó.
+\end{table}
+
+Los tres modelos con umbral ajustado alcanzan la misma sensibilidad fuera de partición (0,898), por lo que se distinguen por sus falsas alarmas. La SVM produce casi cinco veces las de la logística, y 689 de sus 1\,110 corresponden a sismos de magnitud menor que 5,0, rango en el que no hay ningún evento con marca.
+
+\subsection{Análisis de errores}
+La sensibilidad global oculta diferencias importantes (Tabla~\ref{tab:errores} y Fig.~\ref{fig:errores}). La logística detecta los 112 eventos con marca de magnitud 6,5 o mayor, pero omite 13 de los 14 comprendidos entre 5,5 y 5,9. Todas sus omisiones son sismos de menos de 35~km de profundidad. Además, 10 falsas alarmas corresponden a sismos de 70~km o más, donde no hay eventos con marca en entrenamiento.
+
+\begin{table}[htbp]
+\caption{Errores de la regresión logística por magnitud.}
+\label{tab:errores}
+\centering
+\begin{tabular}{lccccc}
+\toprule
+Magnitud & Eventos & Con marca & FN & FP & Sensibilidad \\
+\midrule
+$<5{,}5$ & 5\,221 & 0 & 0 & 0 & -- \\
+5,5--5,9 & 666 & 14 & 13 & 26 & 0,071 \\
+6,0--6,4 & 290 & 41 & 4 & 146 & 0,902 \\
+$\geq 6{,}5$ & 223 & 112 & 0 & 53 & 1,000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figuras/errores_mag_prof.png}
+\caption{Aciertos y errores fuera de partición según magnitud y profundidad. La línea discontinua marca 70~km.}
+\label{fig:errores}
+\end{figure*}
+
+La logística y la SVM comparten 11 de sus 17 omisiones, y 191 de las 225 falsas alarmas de la primera también lo son de la segunda. Entre los sismos de menos de 35~km, la proporción con marca es de 3,3\,\% para magnitudes de 5,5 a 5,9, de 19,6\,\% entre 6,0 y 6,4, y de 72,2\,\% desde 6,5. En la zona intermedia coexisten eventos con y sin marca de características similares, lo que sugiere que el límite está más en la información disponible que en el tipo de modelo.
+
+\subsection{Variables que usa el modelo}
+Al permutar cada variable original, el PR-AUC de la logística baja 0,667 con la magnitud y 0,326 con la profundidad; con las otras diez el cambio no supera 0,006 en valor absoluto. El mayor coeficiente es el de la interacción entre magnitud y superficialidad. Estas relaciones describen cómo se asigna la marca en los datos y no demuestran causalidad. En una comprobación exploratoria que excluye una región completa en cada ajuste, el PR-AUC medio de la logística fue de 0,720, frente a 0,716 en los mismos grupos con las particiones comunes.
+
+\subsection{Impacto, limitaciones y uso responsable}
+En el punto de operación elegido hay 1,5 falsas alarmas por cada acierto. En lo social, una omisión puede retrasar la atención a una población costera, mientras que las falsas alarmas repetidas pueden reducir la confianza en los avisos. En lo económico, cada aviso moviliza personal y puede interrumpir actividades. En lo ambiental, priorizar bien los eventos ayudaría a proteger a tiempo instalaciones costeras cuyo daño puede causar contaminación. Estos efectos no se midieron; el peso relativo de cada error corresponde a las autoridades y no al modelo.
+
+Los resultados tienen límites claros. La etiqueta es una marca retrospectiva del catálogo, no la ocurrencia de un tsunami. El dataset presenta indicios de ser sintético, hay pocos positivos en los rangos difíciles y las rejillas de ajuste fueron pequeñas. El conjunto de prueba se consultó en una versión anterior del trabajo, por lo que no puede considerarse independiente. Tampoco se comprobó qué variables están disponibles en los primeros minutos tras un sismo. En consecuencia, el modelo sirve como ejercicio de priorización con revisión humana y no debe emplearse como sistema de alerta.
 
 \section{Conclusiones}
 Pendiente.

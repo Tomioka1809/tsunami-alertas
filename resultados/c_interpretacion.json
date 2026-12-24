@@ -1,0 +1,170 @@
+{
+ "importancia": {
+  "logistica": {
+   "mag": {
+    "media": 0.6669774333,
+    "desv": 0.053265731
+   },
+   "depth": {
+    "media": 0.3260560233,
+    "desv": 0.0592991667
+   },
+   "latitude": {
+    "media": -0.0006802445,
+    "desv": 0.0015641726
+   },
+   "longitude": {
+    "media": -0.0025870849,
+    "desv": 0.0038207193
+   },
+   "nst": {
+    "media": -0.0012930036,
+    "desv": 0.001191421
+   },
+   "gap": {
+    "media": 0.0001771417,
+    "desv": 0.0024190776
+   },
+   "dmin": {
+    "media": -0.0005538284,
+    "desv": 0.0019878567
+   },
+   "rms": {
+    "media": -0.0007438679,
+    "desv": 0.0008550468
+   },
+   "horizontalError": {
+    "media": 0.0022868915,
+    "desv": 0.0060997569
+   },
+   "depthError": {
+    "media": 0.0016037899,
+    "desv": 0.0041339491
+   },
+   "magError": {
+    "media": -0.0044684384,
+    "desv": 0.0055659043
+   },
+   "magType": {
+    "media": -0.0052911136,
+    "desv": 0.0095062712
+   }
+  },
+  "svm_rbf": {
+   "mag": {
+    "media": 0.60731649,
+    "desv": 0.0740381492
+   },
+   "depth": {
+    "media": 0.262431309,
+    "desv": 0.0505115713
+   },
+   "latitude": {
+    "media": -0.0044860451,
+    "desv": 0.023179209
+   },
+   "longitude": {
+    "media": 0.0003362783,
+    "desv": 0.0089024957
+   },
+   "nst": {
+    "media": 0.0377806413,
+    "desv": 0.0171542865
+   },
+   "gap": {
+    "media": -0.0026294564,
+    "desv": 0.0054539509
+   },
+   "dmin": {
+    "media": -0.0061123422,
+    "desv": 0.010352144
+   },
+   "rms": {
+    "media": -0.0079360942,
+    "desv": 0.0111579802
+   },
+   "horizontalError": {
+    "media": -0.0072573704,
+    "desv": 0.0059506705
+   },
+   "depthError": {
+    "media": -0.007907667,
+    "desv": 0.0100446351
+   },
+   "magError": {
+    "media": -0.0045897993,
+    "desv": 0.0268759568
+   },
+   "magType": {
+    "media": 0.0064278753,
+    "desv": 0.015055345
+   }
+  }
+ },
+ "coeficientes": {
+  "resto__mag_x_superficial": {
+   "media": 4.1715472294,
+   "desv": 0.2250900692
+  },
+  "resto__mag": {
+   "media": 1.7942875315,
+   "desv": 0.0743288716
+  },
+  "resto__depth_log": {
+   "media": -0.4801337246,
+   "desv": 0.164334775
+  },
+  "categoricas__magType_md": {
+   "media": 0.2037334562,
+   "desv": 0.1191659774
+  },
+  "asimetricas__horizontalError": {
+   "media": 0.198362781,
+   "desv": 0.0227834687
+  },
+  "categoricas__magType_mb": {
+   "media": -0.1801647344,
+   "desv": 0.1418070422
+  },
+  "asimetricas__depthError": {
+   "media": 0.1609756883,
+   "desv": 0.0439136825
+  },
+  "simetricas__gap": {
+   "media": -0.1456844811,
+   "desv": 0.076509831
+  },
+  "resto__longitude": {
+   "media": -0.1370698972,
+   "desv": 0.0603995394
+  },
+  "resto__latitude": {
+   "media": 0.0800981664,
+   "desv": 0.0149549132
+  },
+  "simetricas__rms": {
+   "media": -0.0611901563,
+   "desv": 0.0346790367
+  },
+  "resto__nst": {
+   "media": 0.0585194781,
+   "desv": 0.0587741282
+  },
+  "asimetricas__dmin": {
+   "media": 0.0477484187,
+   "desv": 0.0566036169
+  },
+  "categoricas__magType_mww": {
+   "media": -0.0455223581,
+   "desv": 0.1492998504
+  },
+  "categoricas__magType_ml": {
+   "media": 0.0345822003,
+   "desv": 0.1985100131
+  },
+  "asimetricas__magError": {
+   "media": 0.0223603341,
+   "desv": 0.0768414508
+  }
+ }
+}
