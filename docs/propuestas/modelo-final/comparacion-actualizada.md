@@ -54,4 +54,16 @@ El aumento de 1110 a 1396 se debe casi todo al número de folds del umbral, no a
 
 **Boosting:** supera a la logística en 4 de 5 folds por 0,013 o menos y pierde 0,116 en el primero; su media queda 0,016 por debajo. Sigue sin cumplir el criterio.
 
-**Pendiente de decisión del equipo:** `requirements.txt` sigue sin versiones fijas (es el que usa el CI), esta comparación usa scikit-learn 1.7.1 y el PR 3 fija 1.10.0. Hay que elegir un solo entorno. Las cifras de la sección del paper del PR 4 usan 5 folds y scikit-learn 1.10.0, y deben actualizarse si se adopta esta comparación.
+**Entorno propuesto (pendiente de 2 de 3):** scikit-learn 1.7.1. `requirements.txt` apunta ahora a `requirements-modelos-verificados.txt`, así que el CI usa el entorno de esta comparación.
+
+| PR-AUC | 1.7.1 | 1.10.0 (PR 3 y 4) |
+|---|---:|---:|
+| Logística | 0,712 | 0,712 |
+| Random forest | 0,710 | 0,710 |
+| Random forest ponderado | 0,685 | 0,669 |
+| HistGradientBoosting | 0,695 | 0,679 |
+| SVM | 0,640 | 0,640 |
+
+Luis pidió la versión con mejor resultado, y es la 1.7.1. Esa diferencia no demuestra que el modelo sea mejor: es menor que la variación entre folds y la conclusión es la misma con las dos. El motivo para fijarla es que todas las cifras de esta comparación se reprodujeron con ella.
+
+**Pendiente:** la sección del paper del PR 4 usa 5 folds para el umbral y scikit-learn 1.10.0; debe actualizarse si se adopta esta comparación.
