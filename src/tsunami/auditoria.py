@@ -53,7 +53,7 @@ def calibracion_y_umbral(modelo):
               for a, b in zip(cortes, cortes[1:]) for m in [(p >= a) & (p < b)]]
     return {"media_predicha": float(p.mean()), "prevalencia": float(y.mean()),
             "brier": float(brier_score_loss(y, p)), "grupos": grupos,
-            "umbrales": umbrales, "recall": float(vp / (vp + fn)),
+            "umbrales": umbrales, "probabilidad": p.round(6).tolist(), "prediccion": pred.tolist(), "recall": float(vp / (vp + fn)),
             "precision": float(vp / (vp + fp)), "fn": int(fn), "fp": int(fp)}
 
 
