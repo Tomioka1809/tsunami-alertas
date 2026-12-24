@@ -1,82 +1,78 @@
-# Propuesta de modelo final: regresión logística
+# Propuesta final: modelo final
 
-**Estado: pendiente de aprobación del equipo.** Preparada por la parte C (Luis) a partir de `codex.md` y
-`comparacion-actualizada.md`. Aprobarla **no autoriza usar la prueba**: eso requiere a los tres.
-Cifras: `resultados/modelo_final_propuesta.json`, que genera `verificar_modelo_final.py` (solo train).
+**Estado: pendiente de aprobación.** Compara `eduardo-codex.md` (rama `codex/propuesta-modelo-final`, 0c7c35d),
+`tomioka1809.md` (PR #6, 655a625) y `luis.md`. La comparó el agente de Luis, **autor de una de las tres**.
+Comprobaciones: `verificar_final.py`, que escribe `resultados/modelo_final_comparacion.json` (solo train).
+Aprobarla **no autoriza usar la prueba**.
 
-## Qué se propone
-| Elemento | Propuesta | Por qué |
-|---|---|---|
-| Modelo | Regresión logística, sin pesos ni remuestreo | Ningún otro la supera en más que su desviación; es la más simple y se puede explicar |
-| Variables | 12 originales y una derivada | Decisión ya aprobada; el docente pide al menos 7 u 8 |
-| Ajuste | `C` en {0,1; 1}, con 3 folds internos y PR-AUC | Protocolo de la Entrega 2 |
-| Umbral | El mayor con recall interno >= 0,90, con 3 folds | Decisión ya aprobada; prioriza no omitir eventos |
-| Entorno | scikit-learn 1.7.1 | Decisión ya aprobada |
+## Comparación
+| Tema | Eduardo | tomioka1809 | Luis | Queda |
+|---|---|---|---|---|
+| Modelo | Logística sin pesos | Igual | Igual | **Las tres** |
+| Variables | 12 originales y `mag_x_superficial` | Igual | Igual | **Las tres** |
+| `C` | {0,1; 1}, 3 folds, semilla 42 | Igual | Igual | **Las tres** |
+| Recall objetivo | 0,90 | 0,90 | 0,90 | **Las tres** |
+| Umbral final | Una partición, semilla 42 | Mediana de 20 particiones | Una partición, semilla 42 | **Una partición**; ver abajo |
+| `C` al buscar el umbral | Búsqueda repetida dentro | `C` ya elegido | Búsqueda repetida dentro | **Dentro**; aquí da los mismos 20 umbrales |
+| Referencias en la prueba | No previstas | Dummy y la regla simple | No previstas | **tomioka1809** |
+| Incertidumbre del recall | No prevista | Intervalo de Wilson | Aproximación de ±9 puntos | **tomioka1809**; con 42 casos Wilson es más adecuado |
+| Incertidumbre del PR-AUC | No prevista | No prevista | *Bootstrap* | **Luis** |
+| Trazabilidad y `magNst` como campo requerido | Detallada | Parcial | Parcial | **Eduardo** |
 
-## 1. Por qué la logística
-| Modelo sin pesos | PR-AUC | Recall | Precisión | FN | FP |
-|---|---:|---:|---:|---:|---:|
-| **Logística** | 0,712 ± 0,052 | 0,904 | 0,393 | 16 | 233 |
-| Random forest | 0,710 ± 0,082 | 0,898 | 0,368 | 17 | 258 |
-| HistGradientBoosting | 0,695 ± 0,086 | – | – | – | – |
-| SVM calibrada | 0,640 ± 0,076 | 0,904 | 0,098 | 16 | 1 396 |
+## El único desacuerdo: cómo fijar el umbral
+| Medición | Una partición (semilla 42) | Mediana de 20 |
+|---|---:|---:|
+| Umbral final | 0,0798 | 0,0775 |
+| CV anidada, FN / FP | 16 / 233 | 16 / 233 |
+| Mismo corte en los 5 folds, FN / FP (solo sensibilidad) | 16 / 214 | 16 / 218 |
+| Cuánto varía al cambiar de semillas | 0,063 a 0,091 | 0,070 a 0,078 |
 
-Para reemplazarla había que llegar a 0,764 de PR-AUC (0,712 + 0,052). El criterio se fijó antes de ejecutar.
+- **tomioka1809 tiene razón en que una partición depende del azar.** En la CV anidada, según la semilla, resultan de 15 a 19 omitidos y
+  de 215 a 258 falsas alarmas.
+- **La mediana reduce esa dependencia a menos de un tercio, pero no la elimina.** Con otros cinco grupos de 20 semillas da entre
+  0,070 y 0,076.
+- **En la práctica casi no cambia nada:** 4 falsas alarmas entre 6 400 eventos.
 
-## 2. Variables
-- **Numéricas (11):** `mag`, `depth`, `latitude`, `longitude`, `nst`, `gap`, `dmin`, `rms`, `horizontalError`,
-  `depthError`, `magError`. **Categórica (1):** `magType`.
-- **Derivada:** `mag_x_superficial`, la magnitud si la profundidad es menor que 70 km y 0 si no. `depth` entra como `log(1 + depth)`.
-- **`magNst`** solo sirve para imputar `nst`; no entra al clasificador.
-- **Preprocesamiento** (`construir("originales_12")`): imputación por mediana (media en `gap` y `rms`), recorte en el
-  percentil 99 de las variables asimétricas, `RobustScaler` y codificación *one-hot*. Todo se aprende dentro de cada ajuste.
+**Recomendación: una partición con semilla 42.** Es lo ya aprobado, es más simple y el desempeño medido es igual; es el criterio de
+`AGENTS.md` §5 para desacuerdos. En el paper se declara el rango de 0,063 a 0,091. Si el equipo valora más la estabilidad,
+la mediana también es correcta. Lo que no se debe hacer es elegir entre las dos **después** de ver la prueba.
 
-Casi toda la señal viene de `mag` y `depth` (el PR-AUC baja 0,667 y 0,326 al permutarlas; con las demás, menos de 0,006).
-Las otras diez se mantienen por el requisito del docente, no porque mejoren el resultado.
+## Procedimiento que se aprobaría
+1. **Entradas:** `mag`, `depth` (como `log(1 + depth)`), `latitude`, `longitude`, `nst`, `gap`, `dmin`, `rms`, `horizontalError`,
+   `depthError`, `magError`, `magType` y la derivada `mag_x_superficial`. Se necesita además `magNst`, solo para imputar `nst`.
+2. **Pipeline:** `construir("originales_12", LogisticRegression(max_iter=5000))`, con scikit-learn 1.7.1. `magType` no tiene imputador;
+   en train no hay nulos.
+3. **Ajuste:** `GridSearchCV` del pipeline completo sobre todo train, `C` en {0,1; 1}, `average_precision`,
+   `StratifiedKFold(3, shuffle=True, random_state=42)`. Resultado: **`C = 1`**.
+4. **Umbral:** probabilidades fuera de fold de todo train con esos 3 folds y la búsqueda repetida dentro; el mayor corte con
+   recall >= 0,90. Resultado: **0,0798** (el valor completo está en el JSON). Se avisa si la probabilidad es mayor o igual.
+5. **Congelar** el commit, `C`, el umbral y las versiones antes de cualquier evaluación.
 
-## 3. Ajuste y umbral
-1. `GridSearchCV` sobre el pipeline completo, con todo train: `StratifiedKFold(3, shuffle=True, random_state=42)`,
-   `average_precision`, `max_iter=5000`.
-2. Probabilidades de todo train con validación cruzada de 3 folds (misma semilla), repitiendo la búsqueda de `C` dentro.
-3. Umbral: el mayor valor con recall >= 0,90 en esas probabilidades.
-4. Modelo final: el del paso 1, ajustado con los 6 400 eventos. Se avisa si la probabilidad es mayor o igual que el umbral.
+**Desempeño esperado (CV anidada):** PR-AUC 0,712 ± 0,052; recall 0,904, precisión 0,393, 16 FN y 233 FP. El recall por fold va
+de 0,73 a 0,97: el objetivo de 0,90 no está garantizado.
 
-**Resultado con train: `C = 1` y umbral 0,0798.** El umbral es bajo porque solo el 2,6 % de los eventos tiene marca. Con otras 10
-semillas queda entre 0,072 y 0,091. Se usa la semilla 42 acordada; no se elige la que dé mejor resultado.
+## Evaluación en prueba (aprobación aparte, de los 3)
+- Una sola ejecución, con todo congelado. Se publica lo que salga y no se cambia nada después.
+- Se informa PR-AUC (con *bootstrap* del 95 %), ROC AUC, Brier, recall (con Wilson), precisión, FN y FP, junto a Dummy y la
+  regla `mag >= 5,5` y `depth < 70`.
+- La prueba tiene unos 42 positivos. Con 38 detectados, el intervalo de Wilson va de 0,78 a 0,96.
+- Se declara que la prueba ya se evaluó en la primera versión del notebook 01 y que el EDA usó los 8 000 eventos.
 
-## 4. Qué esperar
-**El recall varía mucho entre folds:** 0,73; 0,97; 0,94; 0,94 y 0,94. El objetivo de 0,90 no está garantizado en datos nuevos.
-Además, la logística omite 13 de los 14 positivos de magnitud 5,5 a 5,9 y ninguno desde 6,5.
+## Qué se descartó y por qué
+| Descartado | Por qué |
+|---|---|
+| Ampliar la rejilla de `C` | Hasta 100 da 0,720 (+0,009), menos que la desviación, y vuelve a elegir casi siempre el borde |
+| SMOTENC o pesos | PR-AUC 0,721 y 0,709: diferencias menores que la desviación, con peor Brier (0,038 y 0,044 frente a 0,013) |
+| Recall objetivo 0,95 | 7 omisiones menos a cambio de 244 falsas alarmas más |
+| Promediar los 5 umbrales externos | Pertenecen a modelos distintos (Eduardo) |
 
-| Objetivo de recall | Recall externo | Precisión | FN | FP |
-|---|---:|---:|---:|---:|
-| 0,80 | 0,826 | 0,468 | 29 | 157 |
-| 0,85 | 0,844 | 0,438 | 26 | 181 |
-| **0,90** | 0,904 | 0,393 | 16 | 233 |
-| 0,95 | 0,946 | 0,249 | 9 | 477 |
+**Límites:** etiqueta retrospectiva, dataset probablemente sintético y disponibilidad temporal de las variables sin comprobar. No es un
+sistema de alerta.
 
-Pasar de 0,90 a 0,95 evita 7 omisiones a cambio de 244 falsas alarmas más. Se propone mantener 0,90, ya aprobado. Si el equipo
-prefiere otro valor, debe decidirlo **antes** de abrir la prueba.
-
-## 5. Evaluación final en prueba (requiere a los tres)
-- Congelar antes el commit, `C` y el umbral. Evaluar **una sola vez** y publicar el resultado, sea cual sea.
-- Informar PR-AUC, ROC AUC, recall, precisión, FN, FP y Brier, con intervalos *bootstrap* del 95 %.
-- La prueba tiene unos 42 positivos (por la estratificación): cada omisión mueve el recall unos 2,4 puntos y su margen
-  aproximado es de ±9 puntos.
-- No cambiar modelo, variables ni umbral después de verla.
-- Declarar que la prueba ya se consultó en la primera versión del notebook 01: no es una estimación independiente.
-
-## Qué no haría y por qué
-- **Ampliar la rejilla de `C`.** Con {0,1; 1; 10; 100} el PR-AUC sube a 0,720 (+0,009; mejora en 4 de 5 folds), menos que la
-  desviación entre folds, y casi siempre elige 100, otra vez el borde. Gana poco y reduce la regularización.
-- **Usar SMOTENC o pesos.** Dan 0,721 y 0,709 de PR-AUC: diferencias menores que la desviación, con peor Brier (0,038 y 0,044 frente a 0,013).
-- **Presentarlo como sistema de alerta.** La etiqueta es retrospectiva, el dataset parece sintético y no se comprobó
-  qué variables existen en los primeros minutos. `latitude`, `longitude` y las de calidad necesitan esa verificación.
-
-## Decisiones que se piden
+## Votación
 | # | Decisión | Quién | Eduardo | tomioka1809 | Luis |
 |---|---|---|---|---|---|
-| 1 | Logística sin pesos como modelo final | 2 de 3 | | | |
-| 2 | Mantener `C` en {0,1; 1} | 2 de 3 | | | |
-| 3 | Mantener el recall objetivo en 0,90 | 2 de 3 | | | |
-| 4 | Evaluar una vez en prueba con el plan de la sección 5 | Los 3 | | | |
+| 1 | Logística sin pesos, con estas variables, `C` en {0,1; 1} y recall 0,90 | 2 de 3 | | | |
+| 2 | Umbral: **A)** una partición, 0,0798 (recomendada) o **B)** mediana de 20, 0,0775 | 2 de 3 | | | |
+| 3 | Criterios de la evaluación en prueba | 2 de 3 | | | |
+| 4 | Ejecutarla una sola vez | Los 3 | | | |

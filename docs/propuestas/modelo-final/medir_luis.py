@@ -1,5 +1,5 @@
-"""Comprobaciones de la propuesta de modelo final. Solo train; no evalúa la prueba.
-Uso: PYTHONPATH=src python docs/propuestas/modelo-final/verificar_modelo_final.py
+"""Mediciones para la propuesta de Luis. Solo train; no evalúa la prueba.
+Uso: PYTHONPATH=src python docs/propuestas/modelo-final/medir_luis.py
 Escribe resultados/modelo_final_propuesta.json."""
 import json
 import warnings
