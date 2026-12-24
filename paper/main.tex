@@ -37,7 +37,13 @@ tsunami, classification, class imbalance
 Los datos provienen del catálogo del Servicio Geológico de los Estados Unidos \citep{usgs}.
 
 \section{Análisis y diseño de la solución}
-Pendiente.
+Se formula una clasificación binaria de la marca retrospectiva de tsunami del catálogo, no una predicción confirmada de ocurrencia ni una alerta operativa. El conjunto presenta un fuerte desbalance, por lo que se emplea precisión media (PR-AUC) como métrica principal, además de sensibilidad, precisión y errores de clasificación.
+
+Se propone un conjunto de doce variables originales que comprende magnitud, profundidad, coordenadas, medidas de calidad e incertidumbre y tipo de magnitud. La profundidad se transforma y se añade una interacción entre magnitud y superficialidad; estas características derivadas no cuentan como variables originales. El campo \texttt{magNst} se requiere adicionalmente para imputar \texttt{nst}. La disponibilidad oportuna de los campos de calidad debe verificarse antes de plantear cualquier aplicación en tiempo real.
+
+El diseño usa una división fija y cinco particiones de validación cruzada en entrenamiento. Las transformaciones aprendidas se ajustan dentro de cada partición; el ajuste de hiperparámetros y la selección del umbral se realizan mediante validación interna. Se comparan una referencia sin predictores y una regla exploratoria con modelos de clasificación, incluyendo regresión logística con distintas estrategias frente al desbalance. El objetivo interno de sensibilidad no garantiza alcanzarlo en datos externos.
+
+La interpretación debe considerar que el análisis exploratorio incluyó todo el dataset y que una versión anterior evaluó el conjunto de prueba. El archivo presenta indicios de datos sintéticos. Una falsa negativa puede retrasar la atención a un evento marcado y una falsa positiva puede consumir recursos y erosionar la confianza; sus consecuencias sociales, económicas y ambientales requieren evaluación en el contexto de uso.
 
 \section{Aplicación de la solución}
 Pendiente.
