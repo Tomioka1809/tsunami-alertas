@@ -1,6 +1,6 @@
 # Propuesta final: modelo final
 
-**Estado: pendiente de aprobación.** Compara `eduardo-codex.md` (rama `codex/propuesta-modelo-final`, 0c7c35d),
+**Estado: aprobada por Luis el 2026-12-23 (decisiones 1, 2A y 3); falta un segundo voto.** Compara `eduardo-codex.md` (rama `codex/propuesta-modelo-final`, 0c7c35d),
 `tomioka1809.md` (PR #6, 655a625) y `luis.md`. La comparó el agente de Luis, **autor de una de las tres**.
 Comprobaciones: `verificar_final.py`, que escribe `resultados/modelo_final_comparacion.json` (solo train).
 Aprobarla **no autoriza usar la prueba**.
@@ -72,7 +72,7 @@ sistema de alerta.
 ## Votación
 | # | Decisión | Quién | Eduardo | tomioka1809 | Luis |
 |---|---|---|---|---|---|
-| 1 | Logística sin pesos, con estas variables, `C` en {0,1; 1} y recall 0,90 | 2 de 3 | | | |
-| 2 | Umbral: **A)** una partición, 0,0798 (recomendada) o **B)** mediana de 20, 0,0775 | 2 de 3 | | | |
-| 3 | Criterios de la evaluación en prueba | 2 de 3 | | | |
+| 1 | Logística sin pesos, con estas variables, `C` en {0,1; 1} y recall 0,90 | 2 de 3 | | | Sí |
+| 2 | Umbral: **A)** una partición, 0,0798 (recomendada) o **B)** mediana de 20, 0,0775 | 2 de 3 | | | A |
+| 3 | Criterios de la evaluación en prueba | 2 de 3 | | | Sí |
 | 4 | Ejecutarla una sola vez | Los 3 | | | |
