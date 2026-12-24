@@ -24,7 +24,34 @@ Para desbalance, la logística obtuvo PR-AUC 0,7092 ponderada y 0,7207 con SMOTE
 ## Verificación y límites
 
 - `python -m pytest -q -p no:cacheprovider`: 6 pruebas pasaron. Se ejecutaron todas las celdas de los tres notebooks como scripts en orden, usando `MPLBACKEND=Agg` y datos de entrenamiento; los gráficos no se mostraron en pantalla.
-- La SVM se recalibró dentro del pipeline. Las celdas de interpretación con cifras anteriores se retiraron para evitar presentar conclusiones obsoletas; los JSON y los resultados impresos son la referencia actual.
-- El boosting cambió de 0,6787 en el registro anterior (scikit-learn 1.10.0) a 0,6952 en el entorno común (1.7.1), sin que ello determine por sí solo la causa. Las versiones se documentan; falta verificar la instalación limpia del archivo de dependencias.
+- La SVM se recalibró dentro del pipeline. Las celdas de interpretación con cifras anteriores se retiraron y la revisión cruzada las repuso con las cifras actuales.
+- El boosting cambió de 0,6787 en el registro anterior (scikit-learn 1.10.0) a 0,6952 en el entorno común (1.7.1), sin que ello determine por sí solo la causa. Las versiones se documentan y la revisión cruzada verificó la instalación limpia.
 - Las variables de calidad y `magNst` necesitan verificación de disponibilidad temporal; el dataset parece sintético. La prueba ya estuvo expuesta históricamente y no se usó en esta ejecución. La evaluación final sobre prueba requiere aprobación de los tres integrantes.
 - Esta rama reúne el código, notebooks y resultados para revisión; no integra los cambios de paper de las ramas originales ni sustituye la revisión cruzada y aprobación de merge.
+
+## Revisión cruzada (parte C, 2026-12-23)
+
+Entorno nuevo con Python 3.13.7 y `requirements-modelos-verificados.txt`; solo entrenamiento.
+
+**Comprobado**
+- Los notebooks 01 a 04 corren de principio a fin en un kernel de Jupyter. Todos los `e2_*`, `b_*` y `c_*` se reproducen; solo cambian la fecha y direcciones de memoria en el texto del modelo.
+- Las métricas coinciden al recalcularlas desde las predicciones guardadas, con los folds de `particiones.csv`. Ningún notebook del 02 al 04 llama a `cargar_test`.
+- La calibración de la SVM envuelve el pipeline completo. Su PR-AUC no cambia porque la sigmoide no altera el orden.
+
+**Corregido**
+1. `calibracion_y_umbral` había pasado de 5 a 3 folds para todos, y el notebook 01 dejaba de reproducir `auditoria_calibracion.json` (calibrada: 15 FN y 241 FP pasaban a 18 y 248). Ahora `folds` es un parámetro: 5 por defecto (auditoría) y 3 explícito en los notebooks 02, 03 y 04. Ninguna cifra de esta comparación cambia.
+2. Los notebooks 03 y 04 no tenían salidas y sus lecturas eran un texto genérico. Se guardan ejecutados (también el 02) y con lecturas actualizadas.
+
+**Aclaración sobre las falsas alarmas de la SVM**
+
+| Calibración | Umbral con 5 folds (FN / FP) | Umbral con 3 folds (FN / FP) |
+|---|---:|---:|
+| Anterior, solo el clasificador | 17 / 1110 | 16 / 1378 |
+| Corregida, pipeline completo | 17 / 1120 | 16 / 1396 |
+| Logística, como referencia | 17 / 225 | 16 / 233 |
+
+El aumento de 1110 a 1396 se debe casi todo al número de folds del umbral, no a la calibración. La conclusión es la misma con 3 y con 5.
+
+**Boosting:** supera a la logística en 4 de 5 folds por 0,013 o menos y pierde 0,116 en el primero; su media queda 0,016 por debajo. Sigue sin cumplir el criterio.
+
+**Pendiente de decisión del equipo:** `requirements.txt` sigue sin versiones fijas (es el que usa el CI), esta comparación usa scikit-learn 1.7.1 y el PR 3 fija 1.10.0. Hay que elegir un solo entorno. Las cifras de la sección del paper del PR 4 usan 5 folds y scikit-learn 1.10.0, y deben actualizarse si se adopta esta comparación.
