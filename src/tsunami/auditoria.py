@@ -36,7 +36,7 @@ def umbral_para_recall(y, p):
 def calibracion_y_umbral(modelo):
     """Probabilidades fuera de fold y umbral elegido solo con la parte de ajuste de cada fold."""
     X, y, cv = cargar_train()
-    interno = StratifiedKFold(5, shuffle=True, random_state=42)
+    interno = StratifiedKFold(3, shuffle=True, random_state=42)
     p, pred = np.zeros(len(y)), np.zeros(len(y), dtype=int)
     umbrales = []
     for a, b in cv.split():

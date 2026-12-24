@@ -1,0 +1,57 @@
+[
+ {
+  "region": 0,
+  "lat_mediana": 32.4745,
+  "lon_mediana": 80.8908,
+  "eventos": 1221,
+  "positivos": 31,
+  "pr_logistica": 0.8256575214063089,
+  "pr_logistica_folds": 0.8202860048695577,
+  "pr_svm_rbf": 0.7930189092831297,
+  "pr_svm_rbf_folds": 0.7276333659647062
+ },
+ {
+  "region": 1,
+  "lat_mediana": 35.7415,
+  "lon_mediana": 3.6395,
+  "eventos": 1409,
+  "positivos": 36,
+  "pr_logistica": 0.6796646408647108,
+  "pr_logistica_folds": 0.6604387914786024,
+  "pr_svm_rbf": 0.6591275236800146,
+  "pr_svm_rbf_folds": 0.5799856207695275
+ },
+ {
+  "region": 2,
+  "lat_mediana": 28.8042,
+  "lon_mediana": 136.2874,
+  "eventos": 1097,
+  "positivos": 24,
+  "pr_logistica": 0.717139005317421,
+  "pr_logistica_folds": 0.7211700106434386,
+  "pr_svm_rbf": 0.7111309981747624,
+  "pr_svm_rbf_folds": 0.6854030276015095
+ },
+ {
+  "region": 3,
+  "lat_mediana": 0.795,
+  "lon_mediana": -91.2281,
+  "eventos": 1379,
+  "positivos": 43,
+  "pr_logistica": 0.655275647257382,
+  "pr_logistica_folds": 0.653798673476275,
+  "pr_svm_rbf": 0.5756761539802037,
+  "pr_svm_rbf_folds": 0.5715103343171857
+ },
+ {
+  "region": 4,
+  "lat_mediana": -10.7714,
+  "lon_mediana": 133.33165,
+  "eventos": 1294,
+  "positivos": 33,
+  "pr_logistica": 0.7225947234247221,
+  "pr_logistica_folds": 0.7239459940376405,
+  "pr_svm_rbf": 0.6868238228644741,
+  "pr_svm_rbf_folds": 0.6430513750849706
+ }
+]

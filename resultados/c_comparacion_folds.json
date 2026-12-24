@@ -1,0 +1,67 @@
+{
+ "pr_auc_por_fold": {
+  "logistica": [
+   0.6607729160141244,
+   0.7910544980536106,
+   0.7144761885289282,
+   0.7413926964865978,
+   0.6502482851780984
+  ],
+  "svm_rbf": [
+   0.579384895612579,
+   0.7742809007231759,
+   0.6130437529687225,
+   0.6660829019985712,
+   0.566367498794368
+  ]
+ },
+ "diferencia_svm_menos_logistica": [
+  -0.08138802040154536,
+  -0.01677359733043471,
+  -0.10143243556020576,
+  -0.07530979448802655,
+  -0.08388078638373042
+ ],
+ "margen_exigido": 0.052069797866444736,
+ "parametros_por_fold": {
+  "logistica": [
+   {
+    "clf__C": 1.0
+   },
+   {
+    "clf__C": 1.0
+   },
+   {
+    "clf__C": 1.0
+   },
+   {
+    "clf__C": 1.0
+   },
+   {
+    "clf__C": 1.0
+   }
+  ],
+  "svm_rbf": [
+   {
+    "estimator__clf__C": 1,
+    "estimator__clf__gamma": 0.1
+   },
+   {
+    "estimator__clf__C": 1,
+    "estimator__clf__gamma": 0.1
+   },
+   {
+    "estimator__clf__C": 1,
+    "estimator__clf__gamma": 0.1
+   },
+   {
+    "estimator__clf__C": 1,
+    "estimator__clf__gamma": 0.1
+   },
+   {
+    "estimator__clf__C": 1,
+    "estimator__clf__gamma": 0.1
+   }
+  ]
+ }
+}

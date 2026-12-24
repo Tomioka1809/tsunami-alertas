@@ -1,3 +1,5 @@
+> Comparación histórica: las cifras y pendientes de este documento fueron actualizados en `comparacion-actualizada.md`.
+
 # Comparación y propuesta preliminar de modelo final (Codex)
 
 Estado: revisión preliminar, pendiente de corregir y verificar los puntos señalados, revisión cruzada y aprobación humana. Ramas revisadas: `eduardo/referencias-logistica` (a740fe4), `tomioka1809/rf-boosting` (90a1254) y `luis/svm-analisis-errores` (8bfdf88). No se usó la partición de prueba. Los tres trabajos aún estaban separados de `main` al preparar esta comparación.
