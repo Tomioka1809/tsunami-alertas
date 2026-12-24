@@ -33,10 +33,13 @@ def umbral_para_recall(y, p):
     return float(umbrales[recall[:-1] >= RECALL_MINIMO].max())
 
 
-def calibracion_y_umbral(modelo):
-    """Probabilidades fuera de fold y umbral elegido solo con la parte de ajuste de cada fold."""
+def calibracion_y_umbral(modelo, folds=5):
+    """Probabilidades fuera de fold y umbral elegido solo con la parte de ajuste de cada fold.
+
+    `folds`: validación interna del umbral. La auditoría (notebook 01) usa 5; la Entrega 2, 3.
+    """
     X, y, cv = cargar_train()
-    interno = StratifiedKFold(5, shuffle=True, random_state=42)
+    interno = StratifiedKFold(folds, shuffle=True, random_state=42)
     p, pred = np.zeros(len(y)), np.zeros(len(y), dtype=int)
     umbrales = []
     for a, b in cv.split():
