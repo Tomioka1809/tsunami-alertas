@@ -12,4 +12,12 @@ El paper (máximo 12 páginas) lleva: resumen y palabras clave, abstract y key w
 introducción, análisis y diseño, aplicación, interpretación, conclusiones y referencias APA.
 La rúbrica pide además impacto social, económico y ambiental.
 
-Reparto: pendiente (un modelo y su sección del paper por persona).
+Reparto (sorteado el 2026-12-23):
+
+| Quién | Notebook | Sección del paper |
+|---|---|---|
+| A: Eduardo | `02_referencias_y_logistica` (desbalance y umbral) | Análisis y diseño |
+| B: tomioka1809 | `03_random_forest_y_boosting` | Aplicación de la solución |
+| C: tercer integrante | `04_svm_y_analisis_de_errores` | Interpretación de resultados |
+
+Protocolo: `propuestas/entrega2/final.md`.

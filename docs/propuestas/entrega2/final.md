@@ -1,6 +1,6 @@
 # Propuesta final: Entrega 2 (línea base, modelos y mejoras)
 
-**Estado: pendiente de aprobación humana.** Compara `modelado/codex.md` (Codex, Eduardo) y
+**Estado: aprobada por tomioka1809 el 2026-12-23** (para las decisiones de equipo falta un segundo). Compara `modelado/codex.md` (Codex, Eduardo) y
 `entrega2/tomioka1809.md`. La comparó el agente de tomioka1809, autor de una de las dos.
 Comprobaciones: `verificar_final.py` (solo train). Aprobarla no autoriza usar la prueba.
 
@@ -42,9 +42,9 @@ Comprobaciones: `verificar_final.py` (solo train). Aprobarla no autoriza usar la
 ## Reparto y calendario
 | Quién | Notebook | Sección del paper |
 |---|---|---|
-| Persona A | `02_referencias_y_logistica` (incluye desbalance y umbral) | Análisis y diseño |
-| Persona B | `03_random_forest_y_boosting` | Aplicación de la solución |
-| Persona C | `04_svm_y_analisis_de_errores` (y región, si da tiempo) | Interpretación de resultados |
+| A: Eduardo | `02_referencias_y_logistica` (incluye desbalance y umbral) | Análisis y diseño |
+| B: tomioka1809 | `03_random_forest_y_boosting` | Aplicación de la solución |
+| C: tercer integrante | `04_svm_y_analisis_de_errores` (y región, si da tiempo) | Interpretación de resultados |
 
 - **24 mañana:** aprobar esto y las 3 decisiones. **24 tarde:** tres notebooks.
 - **25:** comparación, elección y propuesta del modelo final; evaluación en prueba con los 3.
@@ -55,4 +55,4 @@ Comprobaciones: `verificar_final.py` (solo train). Aprobarla no autoriza usar la
 2. Reportar la logística sin pesos como referencia (la variante `balanced` se compara).
 3. Recall objetivo de 0,90.
 4. Cuatro modelos y el criterio de selección del punto 5.
-5. Quién es A, B y C.
+5. Reparto por sorteo (hecho): A Eduardo, B tomioka1809, C el tercer integrante.
