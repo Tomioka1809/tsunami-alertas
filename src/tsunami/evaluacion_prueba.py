@@ -1,10 +1,11 @@
-"""Evaluación final en prueba (docs/propuestas/evaluacion-prueba/protocolo.md).
+"""Evaluación final en prueba (docs/propuestas/evaluacion-prueba/protocolo.md y final.md).
 
 Uso, con PYTHONPATH=src:
   python -m tsunami.evaluacion_prueba ensayo
       Recorre todo el flujo SOLO con train, en una carpeta temporal.
   python -m tsunami.evaluacion_prueba ejecutar --commit SHA --eduardo URL --jhon URL --luis URL
-      Evalúa la prueba UNA vez. Necesita la autorización de los tres para ese commit.
+      Evalúa la prueba UNA vez. Cada URL es el comentario de GitHub en el que ese integrante
+      autoriza ese commit con el texto de `AUTORIZACION`; se comprueba con `gh`.
   python -m tsunami.evaluacion_prueba recuperar (mismos argumentos)
       Termina una ejecución interrumpida. Nunca vuelve a predecir.
 """
@@ -33,7 +34,10 @@ from tsunami import datos, modelo_final
 
 SHA256_MODELO = "123996e73e801009567f21ced95f6a8b4da8eda73b828cfdea7a278c9bab807d"
 REPOSITORIO = "https://github.com/Tomioka1809/tsunami-alertas/"
-INTEGRANTES = ("eduardo", "jhon", "luis")
+CUENTAS = {"eduardo": "EduAch2025", "jhon": "Tomioka1809", "luis": "DavidMC-777"}
+AUTORIZACION = ("Autorizo ejecutar una vez la evaluación en prueba con el commit {commit}, según el "
+                "protocolo. Si se interrumpe con las predicciones ya guardadas, autorizo releer las "
+                "etiquetas para terminar las métricas, sin volver a predecir.")
 PREDICCIONES = "evaluacion_prueba_predicciones.json"
 RESULTADO = "evaluacion_prueba.json"
 MARCADOR = "evaluacion_prueba_estado.json"
@@ -70,7 +74,7 @@ def metricas(y, p, pred):
     vn, fp, fn, vp = (int(v) for v in confusion_matrix(y, pred, labels=[0, 1]).ravel())
     positivos = vp + fn
     wilson = binomtest(vp, positivos).proportion_ci(0.95, method="wilson") if positivos else None
-    return {
+    m = {
         "eventos": len(y), "positivos": positivos, "prevalencia": positivos / len(y),
         "pr_auc": float(average_precision_score(y, p)) if positivos else None,
         "roc_auc": float(roc_auc_score(y, p)) if 0 < positivos < len(y) else None,
@@ -80,6 +84,10 @@ def metricas(y, p, pred):
         "precision": vp / (vp + fp) if vp + fp else None,
         "brier": float(brier_score_loss(y, p, labels=[0, 1])),
     }
+    motivos = {"precision": "no hay predicciones positivas",
+               "roc_auc": "hay una sola clase"}
+    m["no_definidas"] = {k: motivos.get(k, "no hay eventos positivos") for k, v in m.items() if v is None}
+    return m
 
 
 def errores_por_grupo(X, y, pred):
@@ -101,13 +109,15 @@ def errores_por_grupo(X, y, pred):
 
 
 def dibujar(y, p, m, carpeta, conjunto):
-    """Matriz de confusión, curva precisión-recall y curva ROC."""
+    """Matriz de confusión, curva precisión-recall y curva ROC. Conserva las que ya existan."""
     carpeta.mkdir(parents=True, exist_ok=True)
 
     def guardar(fig, nombre):
+        if (carpeta / nombre).exists():
+            return
         temporal = carpeta / (nombre + ".tmp")
         fig.savefig(temporal, format="png", dpi=200, bbox_inches="tight")
-        os.replace(temporal, carpeta / nombre)
+        _publicar(temporal, carpeta / nombre)
 
     matriz = np.array([[m["vn"], m["fp"]], [m["fn"], m["vp"]]])
     fig = Figure(figsize=(4.5, 4))
@@ -153,18 +163,33 @@ def _ahora():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def _guardar_json(ruta, contenido):
+def _publicar(temporal, ruta):
+    """Da el nombre definitivo a un archivo completo. Falla si ya existe: nunca sobrescribe."""
+    if os.name == "nt":
+        os.rename(temporal, ruta)
+    else:
+        os.link(temporal, ruta)
+        os.unlink(temporal)
+
+
+def _guardar_json(ruta, contenido, reemplazar=False):
     """Escritura atómica: el archivo final está completo o no existe."""
     temporal = ruta.with_name(ruta.name + ".tmp")
     with open(temporal, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(contenido, ensure_ascii=False, indent=1, allow_nan=False) + "\n")
         f.flush()
         os.fsync(f.fileno())
-    os.replace(temporal, ruta)
+    if reemplazar:
+        os.replace(temporal, ruta)
+    else:
+        _publicar(temporal, ruta)
 
 
 def _leer_json(ruta):
-    return json.loads(ruta.read_text(encoding="utf-8"))
+    try:
+        return json.loads(ruta.read_text(encoding="utf-8"))
+    except ValueError:
+        raise Detenido(f"{ruta.name} está dañado. Decide el equipo.") from None
 
 
 def _huella(contenido):
@@ -174,17 +199,16 @@ def _huella(contenido):
 
 
 def _registrar(ctx, fase, **detalle):
-    """Añade una fase al marcador. La primera lo crea y falla si ya existía."""
+    """Añade una fase al marcador. «sin_acceso» lo crea y falla si ya existía."""
     ruta = ctx.dir_resultados / MARCADOR
-    if ruta.exists():
-        estado = _leer_json(ruta)
-    elif fase == "sin_acceso":
-        estado = {"commit": ctx.commit, "conjunto": ctx.conjunto,
-                  "autorizaciones": ctx.autorizaciones, "fases": []}
-    else:
-        raise Detenido("Falta el marcador de ejecución.")
+    nuevo = fase == "sin_acceso"
+    estado = {"commit": ctx.commit, "conjunto": ctx.conjunto, "autorizaciones": ctx.autorizaciones,
+              "fases": []} if nuevo else _leer_json(ruta)
     estado["fases"].append({"fase": fase, "fecha": _ahora(), **detalle})
-    _guardar_json(ruta, estado)
+    try:
+        _guardar_json(ruta, estado, reemplazar=not nuevo)
+    except FileExistsError:
+        raise Detenido("Otra ejecución creó el marcador antes que esta.") from None
 
 
 @contextmanager
@@ -214,12 +238,42 @@ def _git(*args):
     return r.stdout
 
 
-def comprobar_autorizaciones(commit, autorizaciones):
+def leer_comentario(enlace):
+    """Comentario de GitHub tal como está ahora. Necesita `gh` con sesión iniciada."""
+    partes = re.fullmatch(re.escape(REPOSITORIO) + r"(?:(?:pull|issues)/\d+#issuecomment"
+                          r"|commit/[0-9a-f]{40}#commitcomment)-(\d+)", enlace or "")
+    if not partes:
+        raise Detenido(f"No es un enlace a un comentario del repositorio: {enlace!r}")
+    tipo = "issues/comments" if "#issuecomment" in enlace else "comments"
+    ruta = f"repos/{REPOSITORIO.removeprefix('https://github.com/')}{tipo}/{partes[1]}"
+    try:
+        r = subprocess.run(["gh", "api", ruta], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise Detenido(f"No se pudo consultar GitHub con gh: {error}") from None
+    if r.returncode:
+        raise Detenido(f"No se pudo leer {enlace}: {r.stderr.strip()}")
+    return json.loads(r.stdout)
+
+
+def comprobar_autorizaciones(commit, enlaces):
+    """Cada integrante autorizó este commit, desde su cuenta y con el texto acordado."""
     if not re.fullmatch(r"[0-9a-f]{40}", commit or ""):
         raise Detenido("Indica el SHA completo (40 caracteres) del commit autorizado.")
-    enlaces = [autorizaciones.get(i) or "" for i in INTEGRANTES]
-    if not all(e.startswith(REPOSITORIO) and "#" in e for e in enlaces) or len(set(enlaces)) != 3:
-        raise Detenido("Hacen falta tres enlaces distintos a comentarios del repositorio, uno por integrante.")
+    texto = AUTORIZACION.format(commit=commit)
+    verificadas = {}
+    for integrante, cuenta in CUENTAS.items():
+        comentario = leer_comentario(enlaces.get(integrante))
+        if comentario["html_url"] != enlaces[integrante]:
+            raise Detenido(f"El enlace de {integrante} no corresponde a ese comentario.")
+        if comentario["user"]["login"] != cuenta:
+            raise Detenido(f"El comentario de {integrante} no es de la cuenta {cuenta}.")
+        # Una línea igual al texto: una cita («> …») o una negación no cuentan.
+        lineas = [" ".join(linea.replace("`", "").split()) for linea in comentario["body"].splitlines()]
+        if texto not in lineas:
+            raise Detenido(f"El comentario de {integrante} no contiene esta línea:\n{texto}")
+        verificadas[integrante] = {"enlace": enlaces[integrante], "cuenta": cuenta,
+                                   "creado": comentario["created_at"], "editado": comentario["updated_at"]}
+    return verificadas
 
 
 def comprobar_repositorio(commit, recuperar=False):
@@ -250,9 +304,11 @@ def comprobar_entorno():
 # --- Flujo ----------------------------------------------------------------------------------
 
 def _comprobar_predicciones(ctx, guardado, umbral):
-    p, pred = np.array(guardado["probabilidad"]), np.array(guardado["prediccion"])
-    correcto = (guardado["sha256_contenido"] == _huella(guardado)
-                and guardado["commit"] == ctx.commit and guardado["conjunto"] == ctx.conjunto
+    # La huella va primero: si coincide, el archivo está completo y tiene todos los campos.
+    integro = isinstance(guardado, dict) and guardado.get("sha256_contenido") == _huella(guardado)
+    p = np.array(guardado["probabilidad"]) if integro else None
+    pred = np.array(guardado["prediccion"]) if integro else None
+    correcto = (integro and guardado["commit"] == ctx.commit and guardado["conjunto"] == ctx.conjunto
                 and guardado["sha256_modelo"] == SHA256_MODELO and guardado["umbral"] == umbral
                 and sorted(guardado["id"]) == sorted(ctx.ids)
                 and len(p) == len(pred) == len(ctx.ids)
@@ -267,12 +323,12 @@ def _predecir(ctx, modelo, umbral):
     _registrar(ctx, "acceso")
     try:
         X, y = ctx.cargar()
-        if sorted(X["id"]) != sorted(ctx.ids):
+        if X["id"].duplicated().any() or sorted(X["id"]) != sorted(ctx.ids):
             raise Detenido("Los ids cargados no son los de la partición.")
         modelo_final.comprobar_entradas(X)
         categorias = modelo.best_estimator_.named_steps["preprocesar"].named_transformers_["categoricas"].categories_[0]
         nuevas = int((~X["magType"].isin(categorias)).sum())
-        _registrar(ctx, "prediccion")
+        _registrar(ctx, "inferencia")
         p = modelo.predict_proba(X)[:, 1]
         contenido = {"conjunto": ctx.conjunto, "commit": ctx.commit, "fecha": _ahora(),
                      "sha256_modelo": SHA256_MODELO, "umbral": umbral,
@@ -294,6 +350,8 @@ def _informar(ctx, X, y, modelo, umbral):
         raise Detenido("El orden de los eventos no coincide con las predicciones.")
     registro = _leer_json(modelo_final.RUTA_RESULTADO)
     calculado = {"metricas": metricas(y, p, pred), "grupos": errores_por_grupo(X, y, pred)}
+    una_clase = calculado["metricas"]["roc_auc"] is None
+    calculado["graficos_no_generados"] = {f: "hay una sola clase" for f in FIGURAS[1:]} if una_clase else {}
     ruta = ctx.dir_resultados / RESULTADO
     if ruta.exists():
         previo = _leer_json(ruta)
@@ -332,10 +390,15 @@ def _informar(ctx, X, y, modelo, umbral):
 def evaluar(ctx, recuperar=False):
     """Una ejecución nueva o la recuperación de una interrumpida."""
     marcador = ctx.dir_resultados / MARCADOR
-    existentes = [r.name for r in [ctx.dir_resultados / s for s in SALIDAS]
-                  + [ctx.dir_figuras / f for f in FIGURAS] if r.exists()]
-    if not recuperar and existentes:
-        raise Detenido(f"Ya hay una evaluación hecha o a medias: {existentes}")
+
+    def exigir_sin_salidas():
+        existentes = [r.name for r in [ctx.dir_resultados / s for s in SALIDAS]
+                      + [ctx.dir_figuras / f for f in FIGURAS] if r.exists()]
+        if existentes:
+            raise Detenido(f"Ya hay una evaluación hecha o a medias: {existentes}")
+
+    if not recuperar:
+        exigir_sin_salidas()
     if recuperar:
         if not marcador.exists():
             raise Detenido("No hay ninguna ejecución que recuperar.")
@@ -356,6 +419,7 @@ def evaluar(ctx, recuperar=False):
         X, y = ctx.cargar()
     else:
         if not recuperar:
+            exigir_sin_salidas()  # cargar el modelo tarda: se repite justo antes de crear el marcador
             _registrar(ctx, "sin_acceso")
         X, y = _predecir(ctx, modelo, umbral)
     return _informar(ctx, X, y, modelo, umbral)
@@ -363,10 +427,10 @@ def evaluar(ctx, recuperar=False):
 
 def evaluar_prueba(commit, autorizaciones, recuperar=False):
     """Única función que abre la prueba."""
-    comprobar_autorizaciones(commit, autorizaciones)
     dir_resultados = datos.RAIZ / "resultados"
     with _bloqueo(dir_resultados):
         comprobar_repositorio(commit, recuperar)
+        autorizaciones = comprobar_autorizaciones(commit, autorizaciones)
         comprobar_entorno()
         particiones = pd.read_csv(datos.RUTA_PARTICIONES)
         ids = particiones.loc[particiones["particion"] == "test", "id"].tolist()
@@ -421,7 +485,7 @@ def main(argumentos=None):
     for nombre in ("ejecutar", "recuperar"):
         p = orden.add_parser(nombre)
         p.add_argument("--commit", required=True, help="SHA completo autorizado")
-        for integrante in INTEGRANTES:
+        for integrante in CUENTAS:
             p.add_argument(f"--{integrante}", required=True, metavar="URL",
                            help="enlace al comentario con su autorización")
     a = parser.parse_args(argumentos)
@@ -431,7 +495,7 @@ def main(argumentos=None):
             ensayo(carpeta)
             print(f"Ensayo completo, solo con train. Archivos en {carpeta}")
             return
-        resultado = evaluar_prueba(a.commit, {i: getattr(a, i) for i in INTEGRANTES},
+        resultado = evaluar_prueba(a.commit, {i: getattr(a, i) for i in CUENTAS},
                                    a.orden == "recuperar")
     except Detenido as error:
         raise SystemExit(f"DETENIDO: {error}") from None
