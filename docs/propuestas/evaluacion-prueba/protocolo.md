@@ -1,6 +1,6 @@
 # Protocolo propuesto: evaluación final en prueba
 
-**Estado: pendiente de revisión. Nadie lo ha aprobado todavía y no autoriza el acceso a prueba.**
+**Estado: aprobado por Luis; faltan Eduardo y Jhon. No autoriza el acceso a prueba.**
 
 Hay dos decisiones separadas, y ninguna sustituye a la otra:
 
@@ -107,7 +107,7 @@ Cada integrante completa **su propia** fila. Un agente solo puede hacerlo con la
 |---|---|---|
 | Eduardo | pendiente | pendiente |
 | Jhon (tomioka1809) | pendiente | pendiente |
-| Luis | pendiente | pendiente |
+| Luis | aprobado, 2026-12-25 (versión `40de8d5`) | pendiente |
 
 ## 8. Decisiones que se aprueban con este protocolo
 
