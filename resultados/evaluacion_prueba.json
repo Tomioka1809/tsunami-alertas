@@ -1,0 +1,148 @@
+{
+ "conjunto": "prueba",
+ "commit": "c87f0c0fe0fb0110a59d1e7fdd5ef7fd52da5af7",
+ "fecha": "2026-12-25T23:00:48+00:00",
+ "autorizaciones": {
+  "eduardo": {
+   "enlace": "https://github.com/Tomioka1809/tsunami-alertas/pull/14#issuecomment-8078438650",
+   "cuenta": "EduAch2025",
+   "creado": "2026-12-25T22:55:58Z",
+   "editado": "2026-12-25T22:55:58Z"
+  },
+  "jhon": {
+   "enlace": "https://github.com/Tomioka1809/tsunami-alertas/pull/14#issuecomment-8078473484",
+   "cuenta": "Tomioka1809",
+   "creado": "2026-12-25T22:57:58Z",
+   "editado": "2026-12-25T22:57:58Z"
+  },
+  "luis": {
+   "enlace": "https://github.com/Tomioka1809/tsunami-alertas/pull/14#issuecomment-8078389228",
+   "cuenta": "DavidMC-777",
+   "creado": "2026-12-25T22:53:13Z",
+   "editado": "2026-12-25T22:53:13Z"
+  }
+ },
+ "metricas": {
+  "eventos": 1600,
+  "positivos": 42,
+  "prevalencia": 0.02625,
+  "pr_auc": 0.6529676428528567,
+  "roc_auc": 0.9758542698208937,
+  "vp": 35,
+  "fp": 67,
+  "fn": 7,
+  "vn": 1491,
+  "recall": 0.8333333333333334,
+  "recall_wilson_95": [
+   0.6939599725535115,
+   0.9168408335360192
+  ],
+  "precision": 0.3431372549019608,
+  "brier": 0.014713510017787108,
+  "no_definidas": {}
+ },
+ "grupos": {
+  "rango_mag": {
+   "<5,0": {
+    "eventos": 920,
+    "positivos": 0,
+    "fn": 0,
+    "fp": 0
+   },
+   "5,0-5,4": {
+    "eventos": 364,
+    "positivos": 0,
+    "fn": 0,
+    "fp": 0
+   },
+   "5,5-5,9": {
+    "eventos": 177,
+    "positivos": 4,
+    "fn": 4,
+    "fp": 8
+   },
+   "6,0-6,4": {
+    "eventos": 82,
+    "positivos": 12,
+    "fn": 2,
+    "fp": 44
+   },
+   ">=6,5": {
+    "eventos": 57,
+    "positivos": 26,
+    "fn": 1,
+    "fp": 15
+   }
+  },
+  "rango_prof": {
+   "<35 km": {
+    "eventos": 1025,
+    "positivos": 36,
+    "fn": 5,
+    "fp": 61
+   },
+   "35-69 km": {
+    "eventos": 96,
+    "positivos": 5,
+    "fn": 1,
+    "fp": 5
+   },
+   ">=70 km": {
+    "eventos": 479,
+    "positivos": 1,
+    "fn": 1,
+    "fp": 1
+   }
+  }
+ },
+ "graficos_no_generados": {},
+ "umbral": 0.07978193764215948,
+ "regla": "positivo si probabilidad >= umbral",
+ "clase_positiva": "tsunami = 1",
+ "parametros": {
+  "clf__C": 1.0
+ },
+ "filas_con_magType_no_visto": 0,
+ "definiciones": {
+  "pr_auc": "average_precision_score",
+  "roc_auc": "roc_auc_score",
+  "brier": "brier_score_loss",
+  "recall_wilson_95": "intervalo de Wilson del 95 % para vp / (vp + fn)"
+ },
+ "versiones": {
+  "scikit-learn": "1.7.1",
+  "numpy": "2.2.4",
+  "pandas": "2.3.0",
+  "imbalanced-learn": "0.14.2",
+  "scipy": "1.16.1",
+  "sklearn-compat": "0.1.7",
+  "matplotlib": "3.10.1"
+ },
+ "sha256": {
+  "modelo_final.json": "123996e73e801009567f21ced95f6a8b4da8eda73b828cfdea7a278c9bab807d",
+  "predicciones": "4ad67809cf2496fab841416cb280c29cab1bdfc483a0f2485b208f99f27a2613",
+  "dataset": "0115646790a43900c6d0ca8e2fb47d941c301cdf52e387bd2398ecb8cbcf3d76",
+  "particiones": "d9fee0215defa2fd50db66ab6f09cc8c0cce80453c5bb008455954cd82a8a1c7",
+  "codigo": {
+   "datos.py": "a7f35a776166305e416d698dcc9dc4cfbf64ea77b3342b58afd07515fd542b87",
+   "modelos.py": "e3ccdbc9331d72fc35e47c36dcea69d36a9d24ada918edcd8239c84f07c97394",
+   "auditoria.py": "e849e38fa410d4c08cb2914c2c123dc7b226eed7ad6aef9a2b2eec3f685c0c1a",
+   "modelo_final.py": "908c705f3e60613cc18c8e833738dbf3d58cc2590b92bc759d7c18e2628d8ed3"
+  }
+ },
+ "referencia_train_cv_externa": {
+  "pr_auc": 0.7115889168522719,
+  "pr_auc_desv": 0.052069797866444736,
+  "roc_auc": 0.9856176322560417,
+  "recall": 0.9041916167664671,
+  "precision": 0.3932291666666667,
+  "fn": 16,
+  "fp": 233,
+  "brier": 0.012994193328431356
+ },
+ "limites": [
+  "La primera versión del notebook 01 ya evaluó esta partición.",
+  "La etiqueta es una marca retrospectiva; no es un sistema de alerta.",
+  "El dataset parece sintético."
+ ]
+}
