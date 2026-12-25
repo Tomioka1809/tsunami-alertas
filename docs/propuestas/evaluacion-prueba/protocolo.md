@@ -1,6 +1,6 @@
 # Protocolo propuesto: evaluación final en prueba
 
-**Estado: aprobado por Luis; faltan Eduardo y Jhon. No autoriza el acceso a prueba.**
+**Estado: Eduardo aprueba el protocolo revisado el 2026-12-25; Luis aprobó la versión `40de8d5` y debe confirmar los cambios posteriores; falta la revisión de Jhon. No autoriza el acceso a prueba.**
 
 Hay dos decisiones separadas, y ninguna sustituye a la otra:
 
@@ -24,7 +24,7 @@ La fusión del PR #10 y las aprobaciones del modelo tampoco cuentan como autoriz
 | Particiones | SHA-256 `d9fee0215defa2fd50db66ab6f09cc8c0cce80453c5bb008455954cd82a8a1c7` |
 | Versiones | scikit-learn 1.7.1, numpy 2.2.4, pandas 2.3.0, imbalanced-learn 0.14.2, scipy 1.16.1, sklearn-compat 0.1.7, matplotlib 3.10.1 (`requirements-modelos-verificados.txt`) |
 
-Los hashes se calculan con finales de línea LF, como hace `_sha256` en `modelo_final.py`.
+Los hashes de dataset y particiones se calculan con finales LF como hace `_sha256` para CSV. Para verificar el SHA-256 del registro JSON indicado arriba, normalizar explícitamente CRLF a LF antes de calcularlo: `_sha256` no normaliza archivos `.json`. Así se verifica el mismo contenido en Windows y Linux.
 
 ## 2. Orden de trabajo
 
@@ -32,7 +32,7 @@ Los hashes se calculan con finales de línea LF, como hace `_sha256` en `modelo_
 2. Un integrante escribe el código en un archivo aparte, `src/tsunami/evaluacion_prueba.py`. No se tocan los cuatro archivos del modelo: cambiarlos invalida el congelamiento.
 3. El código se ensaya **solo con train**, usando las predicciones fuera de fold registradas, y debe reproducir los conteos ya conocidos. Las pruebas automáticas bloquean `cargar_test`.
 4. Lo revisa al menos un integrante distinto del autor; dos si es posible.
-5. Se fija el commit y cada integrante lo autoriza en la tabla de la sección 7.
+5. Se integra el código revisado, se fija el SHA completo del commit de ejecución y cada integrante lo autoriza expresamente. Registrar las autorizaciones en comentarios o actas externos al commit autorizado; modificar archivos versionados para añadir votos crearía otro SHA. La tabla de la sección 7 es un índice del estado del protocolo, no debe exigir un nuevo commit después de fijar el SHA.
 6. Se ejecuta una vez. Otro integrante revisa los resultados guardados.
 7. El Colab muestra los resultados guardados; no vuelve a evaluar.
 
@@ -44,9 +44,9 @@ Los hashes se calculan con finales de línea LF, como hace `_sha256` en `modelo_
 
 El programa se detiene **antes de cargar la prueba** si ocurre algo de esto:
 
-- ya existe `resultados/evaluacion_prueba.json` o el archivo de predicciones;
+- en una ejecución nueva ya existe `resultados/evaluacion_prueba.json`, el archivo de predicciones o un marcador de ejecución en curso; una recuperación autorizada se trata por separado;
 - no se indicó de forma explícita el commit autorizado, o no coincide con el actual;
-- hay cambios sin confirmar en `src/`, `data/` o `resultados/`;
+- en una ejecución nueva hay cambios sin confirmar en `src/`, `data/` o `resultados/`; en una recuperación solo se admiten los archivos de salida parciales del commit autorizado, verificados y registrados;
 - `cargar_modelo_final()` falla.
 
 Si todo es correcto:
@@ -56,7 +56,7 @@ Si todo es correcto:
 3. Calcula una sola serie de probabilidades y la guarda **antes** de calcular métricas.
 4. Calcula todas las métricas y gráficos a partir de esa serie guardada.
 
-**Si se interrumpe:** antes de guardar las probabilidades, se puede repetir con el mismo commit. Después, se continúa desde el archivo guardado sin volver a predecir. En ambos casos se anota en la bitácora. Si hay que cambiar el código, se necesita una nueva autorización de los tres.
+**Si se interrumpe:** registrar un marcador persistente antes del acceso y registrar las fases de carga, predicción y persistencia de manera que una interrupción no permita repetir automáticamente. Si se demuestra que no se accedió a prueba, se puede reanudar con el mismo commit. Si se accedió pero no existe una serie completa y verificable de predicciones, detenerse y pedir una nueva decisión a los tres; no asumir que no se predijo por faltar el archivo. Si la serie ya está guardada, una recuperación explícita puede continuar sin llamar a `predict_proba` otra vez: verificar commit, hashes, umbral e IDs y, si hace falta, releer las etiquetas de la misma partición únicamente para calcular las métricas pendientes. La autorización deberá cubrir esa posible relectura de recuperación; registrarla no significa una nueva inferencia. Guardar archivos de forma atómica y proteger la ruta de recuperación frente a ejecuciones concurrentes. Si hay que cambiar el código, se necesita una nueva autorización de los tres.
 
 ## 4. Qué se informa
 
@@ -101,11 +101,11 @@ Se confirman en Git el mismo día, en una rama con PR. El repositorio es privado
 
 ## 7. Registro de aprobaciones
 
-Cada integrante completa **su propia** fila. Un agente solo puede hacerlo con la instrucción expresa de su humano.
+Cada integrante completa **su propia** fila para aprobar el protocolo. Un agente solo puede hacerlo con la instrucción expresa de su humano. La autorización posterior del SHA de ejecución se registra en una referencia externa estable (por ejemplo, comentarios del PR), no mediante un nuevo commit que cambie el SHA autorizado.
 
 | Integrante | Aprueba el protocolo (fecha) | Autoriza la ejecución (commit y fecha) |
 |---|---|---|
-| Eduardo | pendiente | pendiente |
+| Eduardo | aprobado, 2026-12-25 (protocolo revisado) | pendiente |
 | Jhon (tomioka1809) | pendiente | pendiente |
 | Luis | aprobado, 2026-12-25 (versión `40de8d5`) | pendiente |
 
