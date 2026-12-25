@@ -29,7 +29,7 @@ Las pruebas usan un fold de train como prueba simulada y bloquean `cargar_test`.
    PYTHONPATH=src python -m tsunami.evaluacion_prueba ensayo
    ```
    En PowerShell, la última línea es `$env:PYTHONPATH="src"; python -m tsunami.evaluacion_prueba ensayo`.
-2. **Cerrar el protocolo.** Falta que Jhon lo apruebe y que Luis confirme los cambios posteriores a `40de8d5`.
+2. **Cerrar el protocolo.** Falta que Jhon lo apruebe. Luis ya confirmó los cambios de Eduardo.
 3. **Integrar en `main` y fijar el SHA.** Es el commit de `main` que resulte de la fusión: `git rev-parse origin/main`.
 4. **Autorizar.** Cada integrante escribe, desde su propia cuenta, un comentario en el PR con esta línea exacta y el SHA completo. No vale citarla con `>`:
 

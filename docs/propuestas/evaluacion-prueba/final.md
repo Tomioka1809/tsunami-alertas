@@ -1,6 +1,6 @@
 # Propuesta final comparada: implementación de la evaluación en prueba
 
-**Estado: pendiente de aprobación del equipo; no autoriza evaluar prueba.** Compara `codex.md` (Eduardo/Codex, rama `codex/propuesta-evaluacion-prueba`, commit `4bf178b`), `luis.md` (rama `luis/evaluacion-prueba`, `2bd55fb`) y `tomioka1809.md` (rama `tomioka1809/evaluacion-prueba`, `9d16e0d`). El documento parte de `docs/propuestas/evaluacion-prueba/protocolo.md` en `main`. Su aprobación, la revisión del código y la autorización de la ejecución son decisiones distintas.
+**Estado: aprobada por Luis el 2026-12-25 (versión `5e38c32`); pendiente de aprobación del equipo; no autoriza evaluar prueba.** Compara `codex.md` (Eduardo/Codex, rama `codex/propuesta-evaluacion-prueba`, commit `4bf178b`), `luis.md` (rama `luis/evaluacion-prueba`, `2bd55fb`) y `tomioka1809.md` (rama `tomioka1809/evaluacion-prueba`, `9d16e0d`). El documento parte de `docs/propuestas/evaluacion-prueba/protocolo.md` en `main`. Su aprobación, la revisión del código y la autorización de la ejecución son decisiones distintas.
 
 ## Comparación y decisiones propuestas
 
@@ -40,7 +40,7 @@ Estas comprobaciones son parciales y no aprueban ninguna implementación para ej
 ## Límites y decisiones pendientes
 
 - La prueba ya se consultó en la primera versión y el EDA incluyó todo el dataset: no es una evaluación plenamente independiente ni la primera exposición. La etiqueta es retrospectiva, el dataset parece sintético y no está comprobada la disponibilidad temporal de los campos. El modelo no es un sistema de alerta operativo.
-- El protocolo en `main` registra aprobación de Eduardo; Luis aprobó una versión anterior y debe confirmar los cambios, y la revisión de Jhon figura pendiente. Ninguno de esos votos autoriza por sí solo la ejecución.
+- El protocolo en `main` registra aprobación de Eduardo; Luis confirmó los cambios el 2026-12-25, y la revisión de Jhon figura pendiente. Ninguno de esos votos autoriza por sí solo la ejecución.
 - El código aún debe corregirse y revisarse; **no existe en este documento autorización para abrir prueba**. Los tres deben autorizar separadamente el commit de ejecución definitivo.
 
 ## Qué no se adopta y por qué

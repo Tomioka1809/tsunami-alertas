@@ -1,6 +1,6 @@
 # Protocolo propuesto: evaluación final en prueba
 
-**Estado: Eduardo aprueba el protocolo revisado el 2026-12-25; Luis aprobó la versión `40de8d5` y debe confirmar los cambios posteriores; falta la revisión de Jhon. No autoriza el acceso a prueba.**
+**Estado: Eduardo aprueba el protocolo revisado el 2026-12-25; Luis confirma esa misma versión el 2026-12-25; falta la revisión de Jhon. No autoriza el acceso a prueba.**
 
 Hay dos decisiones separadas, y ninguna sustituye a la otra:
 
@@ -107,7 +107,7 @@ Cada integrante completa **su propia** fila para aprobar el protocolo. Un agente
 |---|---|---|
 | Eduardo | aprobado, 2026-12-25 (protocolo revisado) | pendiente |
 | Jhon (tomioka1809) | pendiente | pendiente |
-| Luis | aprobado, 2026-12-25 (versión `40de8d5`) | pendiente |
+| Luis | aprobado, 2026-12-25 (versión de `main` en `72b653a`, con los cambios de Eduardo) | pendiente |
 
 ## 8. Decisiones que se aprueban con este protocolo
 
