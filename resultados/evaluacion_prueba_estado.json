@@ -1,0 +1,46 @@
+{
+ "commit": "c87f0c0fe0fb0110a59d1e7fdd5ef7fd52da5af7",
+ "conjunto": "prueba",
+ "autorizaciones": {
+  "eduardo": {
+   "enlace": "https://github.com/Tomioka1809/tsunami-alertas/pull/14#issuecomment-8078438650",
+   "cuenta": "EduAch2025",
+   "creado": "2026-12-25T22:55:58Z",
+   "editado": "2026-12-25T22:55:58Z"
+  },
+  "jhon": {
+   "enlace": "https://github.com/Tomioka1809/tsunami-alertas/pull/14#issuecomment-8078473484",
+   "cuenta": "Tomioka1809",
+   "creado": "2026-12-25T22:57:58Z",
+   "editado": "2026-12-25T22:57:58Z"
+  },
+  "luis": {
+   "enlace": "https://github.com/Tomioka1809/tsunami-alertas/pull/14#issuecomment-8078389228",
+   "cuenta": "DavidMC-777",
+   "creado": "2026-12-25T22:53:13Z",
+   "editado": "2026-12-25T22:53:13Z"
+  }
+ },
+ "fases": [
+  {
+   "fase": "sin_acceso",
+   "fecha": "2026-12-25T23:00:48+00:00"
+  },
+  {
+   "fase": "acceso",
+   "fecha": "2026-12-25T23:00:48+00:00"
+  },
+  {
+   "fase": "inferencia",
+   "fecha": "2026-12-25T23:00:48+00:00"
+  },
+  {
+   "fase": "predicciones_guardadas",
+   "fecha": "2026-12-25T23:00:48+00:00"
+  },
+  {
+   "fase": "completado",
+   "fecha": "2026-12-25T23:00:49+00:00"
+  }
+ ]
+}
