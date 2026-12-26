@@ -63,3 +63,7 @@ comprueba que el código común reproduce la validación cruzada del notebook 01
 **Qué se comprobó:** compila sin desbordes, se revisó cada diapositiva y las cifras de las tablas coinciden con `resultados/`.
 **Aprobación:** Luis comunicó que los otros integrantes las vieron y aprobaron, y pidió subirlas directamente a `main` por esta vez, sin PR.
 **Pendiente:** guion y ensayo.
+
+## 2026-12-26: guion y preparación para preguntas
+**Qué se preparó:** un PDF con guion para las 14 láminas principales aprobadas, distribuido en 3:20 por integrante, y 41 preguntas de defensa con respuestas. Se conservaron las cuatro láminas de respaldo como apoyo para preguntas. El archivo editable de generación está en `guion/generar_guion.py` y el PDF en `output/pdf/Guion_y_preguntas_tsunami.pdf`.
+**Qué se comprobó:** los intervalos suman diez minutos, las métricas principales coinciden con los resultados guardados y el PDF se revisó visualmente. Los tiempos son objetivos escritos; aún falta ensayar con cronómetro y ajustar la lectura real del equipo.
