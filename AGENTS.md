@@ -7,7 +7,8 @@ contradice, pregunta antes de seguir.
 **Plazos:** terminar el 26 de diciembre de 2026; exposición el 28.
 
 ## 0. Antes de trabajar
-1. `git fetch` y parte de `origin/main`.
+1. **Pull automático**, sin preguntar: `git fetch --prune` y `git pull --ff-only` en `main`;
+   parte de ahí. Si no es posible avanzar en fast-forward, detente y avisa a tu humano.
 2. Lee `docs/enunciado.docx` (o `docs/plan.md`), `docs/decisiones.md`, `docs/hallazgos.md`
    y las últimas entradas de `docs/bitacora.md`.
 3. Explica a tu humano qué vas a hacer y **por qué** antes de implementarlo.
@@ -22,6 +23,8 @@ contradice, pregunta antes de seguir.
 
 ## 2. Ramas y PR
 - Nadie sube directo a `main`. Rama `<nombre>/<tema>` y un PR por tarea.
+- **Push automático**, sin preguntar: al terminar un cambio verificado, haz commit y
+  `git push` de tu rama. No aplica a `main`: ahí se entra por PR (§4).
 - Cada notebook tiene un solo responsable (así no hay conflictos en los `.ipynb`).
 - El código común vive en `src/tsunami/`; `pytest` debe pasar.
 
