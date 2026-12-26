@@ -15,7 +15,7 @@
 % Máximo 12 páginas. Las secciones y su orden son las del enunciado.
 \begin{abstract}
 % Resumen en español.
-Pendiente.
+La detección de eventos sísmicos que podrían requerir atención por tsunami exige considerar tanto las omisiones como las falsas alarmas. Se presenta un ejercicio de clasificación de una marca retrospectiva con datos desbalanceados, comparando referencias, regresión logística, bosque aleatorio, \emph{gradient boosting} y una máquina de vectores de soporte. Se emplean cinco folds fijos de entrenamiento y la media de precisión promedio como métrica principal. Una regla de simplicidad seleccionó la logística, cuya PR-AUC media externa fue 0,712. En la evaluación final registrada, con 1\,600 eventos y 42 positivos, la PR-AUC fue 0,653; el recobrado, 0,833; y la precisión, 0,343, con siete falsos negativos y 67 falsos positivos. Se documentan restricciones de seguridad, integridad, recursos e impactos sociales y ambientales. El enunciado atribuye los datos al catálogo del USGS; sin embargo, el archivo presenta regularidades compatibles con datos sintéticos y la prueba se consultó en una versión anterior. Los resultados no validan un sistema operativo de alerta.
 \end{abstract}
 \renewcommand{\IEEEkeywordsname}{Palabras clave}
 \begin{IEEEkeywords}
@@ -25,7 +25,7 @@ tsunami, clasificación, desbalance de clases
 \selectlanguage{english}
 \renewcommand{\abstractname}{Abstract}
 \begin{abstract}
-Pending.
+Prioritizing seismic events that may require tsunami-related attention involves balancing missed detections and false alarms. This study classifies a retrospective label in an imbalanced dataset, comparing baselines, logistic regression, random forest, gradient boosting and a support vector machine. Five fixed training folds and mean average precision are used for comparison. A prespecified simplicity rule selected logistic regression, with an external mean PR-AUC of 0.712. In the recorded final evaluation of 1,600 events and 42 positives, PR-AUC was 0.653, recall was 0.833 and precision was 0.343, with seven false negatives and 67 false positives. Safety, integrity, resource, social and environmental constraints are discussed. The assignment attributes the data to the USGS catalogue; however, the file shows patterns consistent with synthetic data and the test partition had been consulted in an earlier version. The results do not validate an operational warning system.
 \end{abstract}
 \renewcommand{\IEEEkeywordsname}{Key words}
 \begin{IEEEkeywords}
@@ -39,16 +39,70 @@ Los tsunamis pueden generarse por sismos cercanos al fondo oceánico y afectar a
 El objetivo general es diseñar, desarrollar y evaluar una solución de aprendizaje automático con requisitos verificables y restricciones realistas. Para ello se identifican necesidades de los interesados, se preparan los datos y se comparan referencias y modelos supervisados, se incorpora agrupación no supervisada, y se analizan el rendimiento, la eficiencia y los errores. El alcance es experimental: los resultados no validan un sistema operativo de alerta.
 
 \section{Análisis y diseño de la solución}
-Pendiente.
+\subsection{Necesidades y requisitos}
+Los interesados incluyen analistas, autoridades y comunidades costeras. Los analistas necesitan priorizar eventos y conocer la incertidumbre, mientras que las comunidades requieren decisiones comprensibles que consideren los daños de una omisión o de una evacuación innecesaria. El prototipo calcula probabilidades, aplica un umbral y presenta métricas y conteos de errores; el cuaderno permite reconstruir el modelo con sus versiones y huellas registradas. No toma decisiones de evacuación ni sustituye a los responsables de emitir alertas.
+
+Como criterio de diseño se fijó en entrenamiento un recobrado objetivo de al menos 0,90. Este criterio no garantiza su cumplimiento fuera de la muestra: en la prueba registrada se observó 0,833. La evaluación de disponibilidad oportuna de las variables y del desempeño con eventos reales aún no se ha realizado. La regla de selección favorece una alternativa más simple cuando la diferencia de PR-AUC no supera la variación entre folds; las mediciones de recursos complementan esa decisión, sin constituir un límite máximo de tiempo o memoria acordado.
+
+\subsection{Restricciones realistas}
+La seguridad pública tiene prioridad alta. Los falsos negativos pueden contribuir a omisiones y los falsos positivos a movilizaciones innecesarias y fatiga de alertas. La interpretación requiere supervisión humana y no valida el despliegue. En privacidad se evita incorporar datos personales; el enunciado identifica como fuente un catálogo del USGS, pero falta verificar las condiciones de uso y la preparación del CSV concreto. La seguridad de la información requiere comprobar la integridad del material utilizado.
+
+Para ciberseguridad se registran versiones, semillas y huellas de datos y código y se revisan los cambios. Estas medidas permiten detectar ciertas diferencias, pero no impiden manipulaciones ni demuestran autenticidad por sí solas. El costo del ciclo de vida comprende ajuste, inferencia, mantenimiento y reentrenamiento; aquí solo se miden recursos de cómputo en un equipo, sin costos monetarios ni operativos. La huella estimada por software tampoco acredita carbono cero. Finalmente, la confianza, la accesibilidad de mensajes y la equidad territorial, así como los posibles efectos económicos y ambientales, son riesgos a evaluar con interesados y datos reales; no se presentan como impactos medidos.
 
 \section{Desarrollo y verificación de la solución}
-Pendiente.
+\subsection{Datos, exploración y preparación}
+El enunciado original describe los datos suministrados por los docentes como un catálogo sísmico del USGS \citep{enunciado}. La unidad de análisis es un evento y la variable objetivo indica una marca retrospectiva de relevancia para tsunami, no la confirmación de una inundación. El conjunto contiene 8\,000 filas; la partición acordada reserva 6\,400 para entrenamiento y 1\,600 para prueba. En entrenamiento hay 167 positivos, aproximadamente el 2,6\%. La exploración actual utiliza entrenamiento y examina nulos, duplicados, distribuciones, relaciones y variables de contexto.
+
+El CSV presenta fechas con intervalos regulares y discrepancias entre nombres de lugares y coordenadas, entre otras regularidades compatibles con datos sintéticos. La primera versión examinó el conjunto completo y consultó la prueba; por tanto, la evaluación posterior no es plenamente independiente. Además, el cargador lee físicamente el CSV antes de filtrar entrenamiento. Estas limitaciones se mantienen explícitas en el cuaderno y condicionan la interpretación de resultados.
+
+El modelo conserva 12 variables originales: magnitud, profundidad, latitud, longitud, \texttt{nst}, \texttt{gap}, \texttt{dmin}, \texttt{rms}, tres medidas de error y \texttt{magType}. Se añade la interacción entre magnitud y profundidad menor que 70 km. La variable auxiliar \texttt{magNst} permite reconstruir valores faltantes de \texttt{nst}; su disponibilidad en tiempo real no está verificada. La profundidad se transforma con $\log(1+\text{depth})$. Se imputan nulos, se recortan algunas colas en el percentil 99, se aplica escalado robusto y se codifica \texttt{magType}. Los parámetros aprendidos se ajustan dentro del \emph{pipeline} en cada partición, una práctica que reduce la fuga de información durante la evaluación \citep{scikitpitfalls}.
+
+\subsection{Modelos, validación y selección}
+Se compararon una referencia de prevalencia, una regla exploratoria y cuatro familias supervisadas: regresión logística, bosque aleatorio, \emph{histogram gradient boosting} y SVM calibrada. La regla usa cortes observados sobre el conjunto completo, por lo que su resultado es exploratorio y optimista. Se emplearon cinco folds externos fijos sobre entrenamiento y tres folds internos para la búsqueda de hiperparámetros y el procedimiento de umbral.
+
+La métrica principal es la media por fold de la precisión promedio, denominada PR-AUC en el proyecto. También se informan ROC AUC, recobrado, precisión y conteos de errores. En problemas desbalanceados, las curvas de precisión--recobrado ayudan a interpretar el efecto de las falsas alarmas \citep{saito2015}. La Tabla~\ref{tab:modelos} resume los resultados registrados, no nuevas ejecuciones.
+
+\begin{table}[htbp]
+\caption{Comparación en cinco folds externos de entrenamiento}
+\label{tab:modelos}\centering
+\begin{tabular}{lrr}\toprule
+Alternativa & PR-AUC media & Desv. \\\midrule
+Prevalencia & 0,026 & 0,000 \\
+Regla exploratoria & 0,201 & 0,007 \\
+Logística sin pesos & 0,712 & 0,052 \\
+Bosque aleatorio & 0,710 & 0,082 \\
+Gradient boosting & 0,695 & 0,086 \\
+SVM calibrada & 0,640 & 0,076 \\\bottomrule
+\end{tabular}\\
+\footnotesize Fuente: archivos \texttt{e2\_*.json}, \texttt{b\_*.json} y \texttt{c\_svm\_rbf.json} en \texttt{resultados/}.
+\end{table}
+
+Se seleccionó la logística sin ponderación: ninguna alternativa superó su PR-AUC en más que su desviación entre folds, conforme a la regla aprobada. La variante SMOTENC tuvo una diferencia pequeña de PR-AUC, inferior a esa desviación, y un Brier peor en el experimento registrado. El modelo final usa $C=1$ y un umbral de aproximadamente 0,0798, elegido en entrenamiento. No se cambió el umbral tras observar la prueba.
+
+Como técnica no supervisada se agruparon coordenadas de entrenamiento mediante K-means en representación esférica, con cinco grupos y semilla 42. Los grupos sirven para un análisis exploratorio dejando una región fuera; no son regiones administrativas ni demuestran equidad o generalización a lugares reales.
+
+\subsection{Eficiencia y verificación}
+El registro \texttt{resultados/eficiencia.json} documenta diez ajustes e inferencias por modelo con hiperparámetros fijos, un hilo y el mismo entrenamiento. Las medianas de ajuste fueron 0,034 s para logística, 1,357 s para bosque, 0,207 s para \emph{boosting} y 0,693 s para SVM. Son valores de una ejecución en un equipo y no equivalen al costo de las búsquedas completas. La memoria registrada es el pico RSS muestreado del proceso, no memoria incremental atribuible a cada modelo. CodeCarbon estimó las emisiones suponiendo Perú y usando un modelo de carga de CPU; no hubo medición directa de energía y se documentó una falla al detectar sockets físicos. La estimación no cubre el ciclo de vida completo.
+
+La revisión del repositorio registra 57 pruebas automáticas aprobadas y la ejecución completa del cuaderno en Linux. La ejecución específica en Google Colab estaba pendiente al redactar este borrador. El cuaderno muestra los resultados finales guardados sin repetir la inferencia sobre la prueba.
 
 \section{Interpretación de resultados}
-Pendiente.
+En validación cruzada externa la logística registró PR-AUC media de 0,712, ROC AUC de 0,986 y recobrado de 0,904 para el procedimiento de selección de umbral. Los conteos agregados fueron 16 falsos negativos y 233 falsos positivos; la precisión fue 0,393. Los umbrales externos sirven para evaluar el procedimiento, mientras que el umbral final se eligió con entrenamiento completo.
+
+La evaluación final guardada contiene 1\,600 eventos, 42 de ellos positivos. Se detectaron 35, con siete falsos negativos y 67 falsos positivos; la precisión fue 0,343. La PR-AUC fue 0,653, la ROC AUC 0,976 y el recobrado 0,833, con intervalo de Wilson del 95\% de 0,694 a 0,917. La meta de 0,90 fijada en entrenamiento no se alcanzó en esta prueba observada. Comparar estas cifras con la validación cruzada es descriptivo: los procedimientos y tamaños son distintos y la prueba había sido expuesta previamente.
+
+Los errores se distribuyen de forma desigual. En prueba se omitieron los cuatro positivos del grupo de magnitud 5,5--5,9, dos de 12 entre 6,0 y 6,4, y uno de 26 desde 6,5. Hay grupos pequeños: estos conteos no permiten establecer tasas estables ni causalidad. La Figura~\ref{fig:matriz} presenta la matriz guardada. El costo social y económico de alertas incorrectas debe estudiarse con actores reales; no se dispone de una medición de dichos impactos.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=0.9\columnwidth]{figuras/prueba_matriz_confusion.png}
+\caption{Matriz de confusión de la evaluación final guardada. Fuente: \texttt{resultados/evaluacion\_prueba.json}.}
+\label{fig:matriz}
+\end{figure}
 
 \section{Conclusiones}
-Pendiente.
+Se desarrolló un ejercicio que compara referencias y cuatro familias de modelos supervisados e integra una agrupación geográfica no supervisada. La logística fue seleccionada bajo la regla de simplicidad acordada y logró PR-AUC externa media de 0,712. En la prueba registrada alcanzó un recobrado de 0,833, inferior al objetivo de diseño de 0,90; sus siete omisiones y 67 falsas alarmas ilustran la necesidad de considerar ambos errores.
+
+Las limitaciones incluyen la exposición histórica de la prueba, regularidades compatibles con datos sintéticos, la preparación y condiciones de uso del CSV aún no verificadas y la disponibilidad temporal desconocida de algunas variables. Las mediciones de eficiencia dependen del equipo y no cuantifican costos operativos completos. Antes de un eventual uso real se necesitarían datos verificables, validación independiente y temporal, colaboración con expertos y comunidades y protocolos de supervisión institucional. El prototipo no debe usarse para emitir alertas reales basándose en esta evaluación.
 
 \bibliographystyle{apacite}
 \bibliography{referencias}
