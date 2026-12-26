@@ -61,4 +61,5 @@ comprueba que el código común reproduce la validación cruzada del notebook 01
 ## 2026-12-26: diapositivas de la exposición
 **Qué se hizo:** `presentacion/main.tex`, sobre la plantilla del equipo: 13 diapositivas en el orden del plan de cierre, una de cierre y 4 de respaldo para preguntas. `presentacion/figuras.py` genera las tres figuras con letra legible, solo con entrenamiento y resultados guardados.
 **Qué se comprobó:** compila sin desbordes, se revisó cada diapositiva y las cifras de las tablas coinciden con `resultados/`.
-**Pendiente:** revisión de otro integrante, guion y ensayo.
+**Aprobación:** Luis comunicó que los otros integrantes las vieron y aprobaron, y pidió subirlas directamente a `main` por esta vez, sin PR.
+**Pendiente:** guion y ensayo.
