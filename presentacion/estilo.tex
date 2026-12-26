@@ -1,0 +1,133 @@
+%% =====================================================
+%% Estilo de la exposición (basado en la plantilla del curso:
+%% formato 4:3, tema Madrid, infolines y escudos UNSAAC).
+%% =====================================================
+
+%% >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+%% PALETA DE COLORES: CAMBIA SOLO ESTA LÍNEA
+%% Opciones: unsaac | vino | verde | grafito | vial
+\newcommand{\paleta}{vino}
+%% <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{tabularx,array}
+\usepackage{graphicx,tikz}
+\usepackage{appendixnumberbeamer}
+\usetikzlibrary{positioning,arrows.meta}
+\graphicspath{{images/}}
+
+\usetheme{Madrid}
+\useoutertheme{infolines}
+
+%% =====================================================
+%% DEFINICIÓN DE PALETAS
+%% Cada paleta tiene tres colores:
+%%   prim  = color principal (títulos, barras, bloques)
+%%   acen  = color de acento (resaltados, viñetas, cifras)
+%%   suav  = color suave (fondo de los bloques)
+%% Para crear una paleta nueva, copia tres líneas y cambia el nombre.
+%% =====================================================
+\definecolor{unsaac-prim}{RGB}{0,32,96}     % azul marino
+\definecolor{unsaac-acen}{RGB}{184,134,11}  % dorado
+\definecolor{unsaac-suav}{RGB}{192,192,192} % plateado
+
+\definecolor{vino-prim}{RGB}{110,20,40}
+\definecolor{vino-acen}{RGB}{200,140,40}
+\definecolor{vino-suav}{RGB}{215,200,190}
+
+\definecolor{verde-prim}{RGB}{16,82,60}
+\definecolor{verde-acen}{RGB}{214,140,30}
+\definecolor{verde-suav}{RGB}{190,210,195}
+
+\definecolor{grafito-prim}{RGB}{38,44,52}
+\definecolor{grafito-acen}{RGB}{0,140,170}
+\definecolor{grafito-suav}{RGB}{200,205,210}
+
+\definecolor{vial-prim}{RGB}{20,40,70}      % asfalto
+\definecolor{vial-acen}{RGB}{230,160,0}     % amarillo de señalización
+\definecolor{vial-suav}{RGB}{205,210,215}
+
+%% Colores que usa todo el documento (no editar: salen de \paleta)
+\colorlet{primario}{\paleta-prim}
+\colorlet{acento}{\paleta-acen}
+\colorlet{suave}{\paleta-suav}
+\definecolor{muted}{RGB}{95,99,104}
+
+%% =====================================================
+%% APLICACIÓN DE LOS COLORES AL TEMA
+%% =====================================================
+\usecolortheme[named=primario]{structure}
+\setbeamercolor{author in head/foot}{bg=primario,fg=white}
+\setbeamercolor{title in head/foot}{bg=acento,fg=white}
+\setbeamercolor{date in head/foot}{bg=primario,fg=white}
+\setbeamercolor{title}{bg=primario,fg=white}
+\setbeamercolor{frametitle}{bg=primario,fg=white}
+\setbeamercolor{block title}{bg=primario,fg=white}
+\setbeamercolor{block body}{bg=suave!30,fg=black}
+\setbeamercolor{block title alerted}{bg=acento,fg=white}
+\setbeamercolor{block body alerted}{bg=acento!12,fg=black}
+\setbeamercolor{block title example}{bg=suave!80!primario,fg=white}
+\setbeamercolor{block body example}{bg=suave!20,fg=black}
+\setbeamercolor{alerted text}{fg=acento}
+\setbeamercolor{itemize item}{fg=acento}
+\setbeamercolor{itemize subitem}{fg=acento}
+\setbeamercolor{enumerate item}{fg=primario}
+
+%% =====================================================
+%% FUENTES Y MÁRGENES
+%% =====================================================
+\setbeamertemplate{navigation symbols}{}
+\setbeamerfont{title}{size=\normalsize}
+\setbeamerfont{subtitle}{size=\small}
+\setbeamerfont{author}{size=\footnotesize}
+\setbeamerfont{institute}{size=\scriptsize}
+\setbeamerfont{date}{size=\small}
+\setbeamerfont{frametitle}{size=\large}
+\setbeamersize{text margin left=0.65cm,text margin right=0.65cm}
+\setbeamertemplate{itemize items}[circle]
+
+%% =====================================================
+%% PIE DE PÁGINA
+%% =====================================================
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{%
+  \begin{beamercolorbox}[wd=.34\paperwidth,ht=2.5ex,dp=1.1ex,center]{author in head/foot}%
+    \usebeamerfont{author in head/foot}Achahui, Medma y Quispe
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.44\paperwidth,ht=2.5ex,dp=1.1ex,center]{title in head/foot}%
+    \usebeamerfont{title in head/foot}Predicción de alertas de tsunami
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.22\paperwidth,ht=2.5ex,dp=1.1ex,center]{date in head/foot}%
+    \usebeamerfont{date in head/foot}2026-II\hspace{1em}\insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}}%
+}
+
+%% =====================================================
+%% COMANDOS PROPIOS
+%% =====================================================
+%% Cifra grande destacada
+\newcommand{\dato}[1]{{\color{acento}\fontsize{24}{27}\selectfont\bfseries #1}}
+\newcommand{\enfasis}[1]{\textcolor{acento}{\textbf{#1}}}
+\newcommand{\fuente}[1]{\vfill{\color{muted}\fontsize{6.4}{7.5}\selectfont #1\par}}
+%% Caja de color con título (para tarjetas en columnas)
+\newcommand{\tarjeta}[2]{%
+  \begin{beamercolorbox}[wd=\linewidth,sep=4pt,rounded=true]{block title}\centering\footnotesize\textbf{#1}\end{beamercolorbox}\vspace{-2pt}%
+  \begin{beamercolorbox}[wd=\linewidth,sep=4pt,rounded=true]{block body}\scriptsize #2\end{beamercolorbox}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+%% =====================================================
+%% DATOS DE LA CARÁTULA
+%% =====================================================
+\title[Alertas de tsunami]{Predicción de alertas de tsunami a partir de observaciones sísmicas}
+\author[Achahui, Medma y Quispe]{Achahui Jiménez Eduardo Sebastián\\
+Medma Canlla Luis David\\
+Quispe Llavilla Jhon Andherson}
+\institute{UNSAAC -- Escuela Profesional de Ingeniería Informática y de Sistemas\\
+Aprendizaje Automático (IF652AIN)\\
+Docentes: Javier Arturo Rozas Huacho, Gabriela Zuñiga Rojas}
+\titlegraphic{\includegraphics[height=1.3cm]{UNSAAC.png}}
+\date{2026-II}
+\hypersetup{pdftitle={Predicción de alertas de tsunami},pdfauthor={Achahui, Medma, Quispe}}
