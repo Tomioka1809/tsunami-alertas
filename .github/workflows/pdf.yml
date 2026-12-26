@@ -1,0 +1,39 @@
+# Compila los .tex de cada PR y guarda los PDF en la rama del PR (nunca directo en main).
+name: PDF
+on:
+  pull_request:
+    paths:
+      - 'paper/**'
+      - 'informe-participacion/**'
+      - 'presentacion/**'
+      - '.github/workflows/pdf.yml'
+permissions:
+  contents: write
+concurrency:
+  group: pdf-${{ github.head_ref }}
+  cancel-in-progress: true
+jobs:
+  pdf:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.head_ref }}', fetch-depth: 0}
+      # Fecha fija por versión de las fuentes: sin cambios en ellas, el PDF sale idéntico.
+      - run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct -- paper informe-participacion presentacion ':(exclude)*/main.pdf')" >> "$GITHUB_ENV"
+      - uses: xu-cheng/latex-action@v3
+        env: {FORCE_SOURCE_DATE: '1'}
+        with:
+          root_file: |
+            paper/main.tex
+            informe-participacion/main.tex
+            presentacion/main.tex
+          work_in_root_file_dir: true
+      - name: Guardar los PDF en la rama
+        run: |
+          git add -f paper/main.pdf informe-participacion/main.pdf presentacion/main.pdf
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'docs: actualizar los PDF [skip ci]'
+          git push
