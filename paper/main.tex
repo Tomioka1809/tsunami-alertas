@@ -36,6 +36,8 @@ tsunami, classification, class imbalance
 \section{Introducción}
 Los tsunamis pueden generarse por sismos cercanos al fondo oceánico y afectar a comunidades costeras \citep{nthmp}. Una solución de apoyo a analistas debe considerar tanto alertas omitidas como falsas alarmas. Este trabajo estudia la predicción de una marca retrospectiva de tsunami en un conjunto sísmico desbalanceado. El enunciado original identifica los datos proporcionados por los docentes como procedentes del catálogo del Servicio Geológico de los Estados Unidos (USGS) \citep{enunciado}. La preparación del CSV concreto y sus condiciones de uso aún requieren verificación; el archivo presenta regularidades compatibles con datos sintéticos.
 
+Como antecedentes, \citet{cesario2024} emplearon árboles de regresión sobre simulaciones para estimar alturas de olas, mientras que \citet{fauzi2020} estudiaron redes predictivas para proyectar campos de olas a partir de resultados de asimilación. Ambas tareas difieren de clasificar una marca retrospectiva; no se comparan directamente sus resultados con los de este proyecto.
+
 El objetivo general es diseñar, desarrollar y evaluar una solución de aprendizaje automático para predecir una marca de tsunami a partir de observaciones sísmicas, con requisitos verificables y restricciones realistas. Los objetivos específicos son: identificar necesidades de los interesados y criterios medibles; explorar y preparar los datos evitando nuevas fugas; desarrollar una línea base, al menos tres modelos supervisados y una técnica no supervisada; comparar desempeño y eficiencia; e interpretar errores, limitaciones y uso responsable. El alcance es experimental: los resultados no validan un sistema operativo de alerta.
 
 \section{Análisis y diseño de la solución}
@@ -51,47 +53,65 @@ Para ciberseguridad, también prioritaria por la integridad de los datos y del m
 
 \section{Desarrollo y verificación de la solución}
 \subsection{Datos, exploración y preparación}
-El enunciado original describe los datos suministrados por los docentes como un catálogo sísmico del USGS \citep{enunciado}. La unidad de análisis es un evento y la variable objetivo indica una marca retrospectiva de relevancia para tsunami, no la confirmación de una inundación. El conjunto contiene 8\,000 filas; la partición acordada reserva 6\,400 para entrenamiento y 1\,600 para prueba. En entrenamiento hay 167 positivos, aproximadamente el 2,6\%. La exploración actual utiliza entrenamiento y examina nulos, duplicados, distribuciones, relaciones y variables de contexto.
+El enunciado original describe los datos suministrados por los docentes como un catálogo sísmico del USGS \citep{enunciado}; el portal del organismo ofrece acceso a información sísmica \citep{usgs}. La unidad de análisis es un evento y la variable objetivo indica una marca retrospectiva de relevancia para tsunami, no la confirmación de una inundación. El conjunto contiene 8\,000 filas; la partición acordada, aleatoria y estratificada con semilla 42, reserva 6\,400 para entrenamiento y 1\,600 para prueba. En entrenamiento hay 167 positivos, aproximadamente el 2,6\%. La exploración actual utiliza entrenamiento y examina nulos, duplicados, distribuciones, relaciones y variables de contexto. En ese subconjunto se observaron nulos cercanos al 2\% en siete variables y no se identificaron duplicados ni valores fuera de rango en las comprobaciones efectuadas. Los 167 positivos tenían magnitud de al menos 5,5 y profundidad menor que 70 km; esto describe la muestra y no establece una regla física general.
 
-El CSV presenta fechas con intervalos regulares y discrepancias entre nombres de lugares y coordenadas, entre otras regularidades compatibles con datos sintéticos. La primera versión examinó el conjunto completo y consultó la prueba; por tanto, la evaluación posterior no es plenamente independiente. Además, el cargador lee físicamente el CSV antes de filtrar entrenamiento. Estas limitaciones se mantienen explícitas en el cuaderno y condicionan la interpretación de resultados.
+El CSV presenta fechas con intervalos regulares y discrepancias entre nombres de lugares y coordenadas, entre otras regularidades compatibles con datos sintéticos. La primera versión examinó el conjunto completo y consultó la prueba; ese análisis pudo influir en decisiones como el corte de profundidad y, por tanto, la evaluación posterior no es plenamente independiente. Además, el cargador lee físicamente el CSV antes de filtrar entrenamiento. La partición es aleatoria, no temporal, y no verifica desempeño futuro. Estas limitaciones condicionan la interpretación de resultados.
 
-El modelo conserva 12 variables originales: magnitud, profundidad, latitud, longitud, \texttt{nst}, \texttt{gap}, \texttt{dmin}, \texttt{rms}, tres medidas de error y \texttt{magType}. Se añade la interacción entre magnitud y profundidad menor que 70 km. La variable auxiliar \texttt{magNst} permite reconstruir valores faltantes de \texttt{nst}; su disponibilidad en tiempo real no está verificada. La profundidad se transforma con $\log(1+\text{depth})$. Se imputan nulos, se recortan algunas colas en el percentil 99, se aplica escalado robusto y se codifica \texttt{magType}. Los parámetros aprendidos se ajustan dentro del \emph{pipeline} en cada partición, una práctica que reduce la fuga de información durante la evaluación \citep{scikitpitfalls}.
+El modelo conserva 12 variables originales: magnitud, profundidad, latitud, longitud, \texttt{nst}, \texttt{gap}, \texttt{dmin}, \texttt{rms}, tres medidas de error y \texttt{magType}. Se añade la interacción entre magnitud y profundidad menor que 70 km. La variable auxiliar \texttt{magNst} reconstruye valores faltantes de \texttt{nst} mediante $\lfloor(5\,\texttt{magNst}+2)/3\rfloor$; su disponibilidad en tiempo real no está verificada. La profundidad se transforma con $\log(1+\text{depth})$. Los demás nulos numéricos se imputan con la media en \texttt{gap} y \texttt{rms} y con la mediana en las otras columnas. Se recortan en el percentil 99 \texttt{dmin} y las tres medidas de error, se aplica escalado robusto y se codifica \texttt{magType}; se excluyen \texttt{id}, \texttt{time}, \texttt{place}, \texttt{type} y \texttt{net}. Los parámetros aprendidos se ajustan dentro del \emph{pipeline} en cada partición, una práctica que reduce la fuga de información durante la evaluación \citep{scikitpitfalls}.
 
 \subsection{Modelos, validación y selección}
-Se compararon una referencia de prevalencia, una regla exploratoria y cuatro familias supervisadas: regresión logística, bosque aleatorio, \emph{histogram gradient boosting} y SVM calibrada. La regla usa cortes observados sobre el conjunto completo, por lo que su resultado es exploratorio y optimista. Se emplearon cinco folds externos fijos sobre entrenamiento y tres folds internos para la búsqueda de hiperparámetros y el procedimiento de umbral.
+Se compararon una referencia de prevalencia, una regla exploratoria y cuatro familias supervisadas: regresión logística, bosque aleatorio \citep{breiman2001}, \emph{histogram gradient boosting} \citep{friedman2001} y SVM calibrada \citep{cortes1995}. La regla usa cortes observados sobre el conjunto completo, por lo que su resultado es exploratorio y optimista. Se emplearon cinco folds externos estratificados fijos con semilla 42 sobre entrenamiento y tres folds internos para la búsqueda de hiperparámetros y el procedimiento de umbral.
 
 La métrica principal es la media por fold de la precisión promedio, denominada PR-AUC en el proyecto. También se informan ROC AUC, recobrado, precisión y conteos de errores. En problemas desbalanceados, las curvas de precisión--recobrado ayudan a interpretar el efecto de las falsas alarmas \citep{saito2015}. La Tabla~\ref{tab:modelos} resume los resultados registrados, no nuevas ejecuciones.
 
 \begin{table}[htbp]
 \caption{Comparación en cinco folds externos de entrenamiento}
 \label{tab:modelos}\centering
-\begin{tabular}{lrr}\toprule
-Alternativa & PR-AUC media & Desv. \\\midrule
-Prevalencia & 0,026 & 0,000 \\
-Regla exploratoria & 0,201 & 0,007 \\
-Logística sin pesos & 0,712 & 0,052 \\
-Bosque aleatorio & 0,710 & 0,082 \\
-Gradient boosting & 0,695 & 0,086 \\
-SVM calibrada & 0,640 & 0,076 \\\bottomrule
+\begin{tabular}{lrrr}\toprule
+Alternativa & PR-AUC & Desv. & ROC AUC \\\midrule
+Prevalencia & 0,026 & 0,000 & 0,500 \\
+Regla exploratoria & 0,201 & 0,007 & 0,947 \\
+Logística sin pesos & 0,712 & 0,052 & 0,986 \\
+Bosque aleatorio & 0,710 & 0,082 & 0,983 \\
+Gradient boosting & 0,695 & 0,086 & 0,984 \\
+SVM calibrada & 0,640 & 0,076 & 0,935 \\\bottomrule
 \end{tabular}\\
 \footnotesize Fuente: archivos \texttt{e2\_*.json}, \texttt{b\_*.json} y \texttt{c\_svm\_rbf.json} en \texttt{resultados/}.
 \end{table}
 
-Se seleccionó la logística sin ponderación: ninguna alternativa superó su PR-AUC en más que su desviación entre folds, conforme a la regla aprobada. La variante SMOTENC tuvo una diferencia pequeña de PR-AUC, inferior a esa desviación, y un Brier peor en el experimento registrado. El modelo final usa $C=1$ y un umbral de aproximadamente 0,0798, elegido en entrenamiento. No se cambió el umbral tras observar la prueba.
+Se seleccionó la logística sin ponderación: ninguna alternativa superó su PR-AUC en más que su desviación entre folds, conforme a la regla aprobada. La variante SMOTENC \citep{chawla2002} tuvo una diferencia pequeña de PR-AUC, inferior a esa desviación, y un Brier peor en el experimento registrado. La logística ponderada generó 270 falsos positivos frente a 233 sin pesos, con Brier de 0,044 frente a 0,013. El bosque ponderado produjo 213 falsos positivos frente a los 233 de la logística, con 16 omisiones en ambos casos; sin embargo, su PR-AUC media fue menor (0,685 frente a 0,712). Se mantuvo la logística por la regla de selección basada en PR-AUC, sin desconocer ese compromiso de errores.
 
-Como técnica no supervisada se agruparon coordenadas de entrenamiento mediante K-means en representación esférica, con cinco grupos y semilla 42. Los grupos sirven para un análisis exploratorio dejando una región fuera; no son regiones administrativas ni demuestran equidad o generalización a lugares reales.
+El modelo final usa $C=1$ y el mayor umbral con recobrado al menos 0,90 estimado en entrenamiento mediante tres folds y semilla 42: aproximadamente 0,0798. En un análisis de sensibilidad con 20 particiones de entrenamiento el umbral osciló entre 0,0632 y 0,0912. No se cambió tras observar la prueba.
+
+Como técnica no supervisada se agruparon coordenadas de entrenamiento mediante K-means \citep{lloyd1982} en representación esférica, con cinco grupos y semilla 42. Los grupos abarcan entre 1\,097 y 1\,409 eventos, con 24 a 43 positivos. Al dejar un grupo fuera cada vez, la PR-AUC media de la logística fue 0,720, frente a 0,716 para esos grupos con los folds comunes. Este análisis es exploratorio; los grupos no son regiones administrativas ni demuestran equidad o generalización a lugares reales.
 
 \subsection{Eficiencia y verificación}
-El registro \texttt{resultados/eficiencia.json} documenta diez ajustes e inferencias por modelo con hiperparámetros fijos, un hilo y el mismo entrenamiento. Las medianas de ajuste fueron 0,034 s para logística, 1,357 s para bosque, 0,207 s para \emph{boosting} y 0,693 s para SVM. Son valores de una ejecución en un equipo y no equivalen al costo de las búsquedas completas. La memoria registrada es el pico RSS muestreado del proceso, no memoria incremental atribuible a cada modelo. CodeCarbon estimó las emisiones suponiendo Perú y usando un modelo de carga de CPU; no hubo medición directa de energía y se documentó una falla al detectar sockets físicos. La estimación no cubre el ciclo de vida completo.
+El registro \texttt{resultados/eficiencia.json} documenta diez ajustes e inferencias por modelo con los hiperparámetros más frecuentes en los folds, un hilo y el mismo entrenamiento; la Tabla~\ref{tab:recursos} resume las medianas de tiempo y memoria. Se usó un Intel Core i7-1355U de 12 hilos lógicos, Windows 11 y Python 3.13.2. La inferencia se midió sobre las mismas 6\,400 filas de entrenamiento, únicamente para cronometrar. Son valores de un equipo y no equivalen al costo de las búsquedas completas. La memoria registrada es el pico RSS muestreado del proceso, no memoria incremental atribuible a cada modelo. CodeCarbon estimó las emisiones suponiendo Perú y usando un modelo de carga de CPU; al no reconocer el procesador utilizó una referencia de 4 W por hilo. No hubo medición directa de energía, la memoria también se estimó para el cálculo energético y falló la detección de sockets físicos. La estimación no cubre el ciclo de vida completo.
 
-La revisión del repositorio registra 57 pruebas automáticas aprobadas y la ejecución completa del cuaderno en Linux. La ejecución específica en Google Colab estaba pendiente al redactar este borrador. El cuaderno muestra los resultados finales guardados sin repetir la inferencia sobre la prueba.
+\begin{table}[htbp]
+\caption{Eficiencia en entrenamiento: medianas y emisiones estimadas}
+\label{tab:recursos}\centering\footnotesize
+\begin{tabular}{lrrrr}\toprule
+Modelo & Ajuste & Infer. & RSS & CO$_2$e \\
+ & (s) & (s) & (MiB) & (mg) \\\midrule
+Logística & 0,034 & 0,011 & 161 & 0,55 \\
+Bosque & 1,357 & 0,048 & 163 & 14,25 \\
+Boosting & 0,207 & 0,066 & 164 & 2,85 \\
+SVM & 0,693 & 0,186 & 172 & 8,98 \\\bottomrule
+\end{tabular}\\
+\footnotesize CO$_2$e: estimación acumulada de diez corridas, no mediana; fuente: \texttt{resultados/eficiencia.json}.
+\end{table}
+
+Se verificaron 57 pruebas automáticas y la ejecución completa del cuaderno en Linux con las versiones fijadas. La ejecución específica en Google Colab estaba pendiente al redactar este borrador. El cuaderno muestra los resultados finales guardados sin repetir la inferencia sobre la prueba.
 
 \section{Interpretación de resultados}
 En validación cruzada externa la logística registró PR-AUC media de 0,712, ROC AUC de 0,986 y recobrado de 0,904 para el procedimiento de selección de umbral. Los conteos agregados fueron 16 falsos negativos y 233 falsos positivos; la precisión fue 0,393. Los umbrales externos sirven para evaluar el procedimiento, mientras que el umbral final se eligió con entrenamiento completo.
 
+El recobrado agregado oculta diferencias: se omitieron 13 de los 14 positivos de entrenamiento de magnitud 5,5--5,9 y ninguno de los 112 desde 6,5. El primer grupo es pequeño y su resultado es incierto. La importancia por permutación mostró caídas medias de PR-AUC de 0,667 para magnitud y 0,326 para profundidad; las otras diez variables originales quedaron por debajo de 0,006 en valor absoluto. Magnitud y profundidad se permutan antes de derivar la interacción, por lo que estos valores incluyen su efecto y no son atribuciones causales. Se conservaron las otras variables por la indicación docente de usar al menos siete u ocho originales, no por una mejora demostrada.
+
 La evaluación final guardada contiene 1\,600 eventos, 42 de ellos positivos. Se detectaron 35, con siete falsos negativos y 67 falsos positivos; de 102 predicciones positivas, 35 coincidieron con la marca retrospectiva, por lo que la precisión fue 0,343. Estas predicciones no son alertas operativas. La PR-AUC fue 0,653, la ROC AUC 0,976 y el recobrado 0,833, con intervalo de Wilson del 95\% de 0,694 a 0,917. La meta de 0,90 fijada en entrenamiento no se alcanzó en esta prueba observada; los 42 positivos dan lugar a incertidumbre amplia. Comparar estas cifras con la validación cruzada es descriptivo: los procedimientos y tamaños son distintos y la prueba había sido expuesta previamente.
 
-Los errores se distribuyen de forma desigual. En prueba se omitieron los cuatro positivos del grupo de magnitud 5,5--5,9, dos de 12 entre 6,0 y 6,4, y uno de 26 desde 6,5. Hay grupos pequeños: estos conteos no permiten establecer tasas estables ni causalidad. La Figura~\ref{fig:matriz} presenta la matriz guardada. El costo social y económico de alertas incorrectas debe estudiarse con actores reales; no se dispone de una medición de dichos impactos.
+Los errores se distribuyen de forma desigual. En prueba se omitieron los cuatro positivos del grupo de magnitud 5,5--5,9, dos de 12 entre 6,0 y 6,4, y uno de 26 desde 6,5. Se omitió el único positivo a 70 km o más; en entrenamiento no hubo positivos a esa profundidad. El Brier de prueba fue 0,015, valor que por sí solo no garantiza buena calibración. Hay grupos pequeños: estos conteos no permiten establecer tasas estables ni causalidad. La Figura~\ref{fig:matriz} presenta la matriz guardada. El costo social y económico de alertas incorrectas debe estudiarse con actores reales; no se dispone de una medición de dichos impactos.
 
 \begin{figure}[htbp]
 \centering\includegraphics[width=0.9\columnwidth]{figuras/prueba_matriz_confusion.png}
