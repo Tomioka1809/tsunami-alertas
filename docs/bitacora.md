@@ -43,3 +43,7 @@ comprueba que el código común reproduce la validación cruzada del notebook 01
 ## 2026-12-26: aclaración sobre la fuente de los datos
 **Qué se comprobó:** el enunciado original `docs/enunciado.docx` identifica los datos que proporcionarían los docentes como un catálogo de sismos del USGS. Esta indicación no se había tenido en cuenta al afirmar que la fuente no estaba demostrada.
 **Qué se corrigió:** se atribuye la procedencia al USGS como declaración del enunciado. La preparación del CSV concreto y sus condiciones de uso siguen sin verificarse; se mantienen los hallazgos sobre regularidades compatibles con datos sintéticos y la exposición histórica de prueba.
+
+## 2026-12-26: ampliación del paper
+**Qué pasó:** se ampliaron la explicación del proceso, la exploración, las alternativas, la interpretación, la discusión y los límites; se incorporaron figuras ya guardadas en el cuaderno y las curvas de prueba existentes. Los agregados de las dos figuras exploratorias se registraron con entrenamiento en `resultados/eda_paper.json`, mediante `scripts/registrar_eda_paper.py`.
+**Verificación:** las seis figuras copiadas coinciden con las salidas del notebook; los conteos de clases concuerdan con el entrenamiento. El manuscrito compiló con Tectonic en diez páginas. No se repitió la evaluación en prueba. La versión ampliada requiere revisión cruzada y confirmar la ejecución del cuaderno en Colab antes de la entrega.
