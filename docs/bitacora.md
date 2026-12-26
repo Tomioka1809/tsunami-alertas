@@ -39,3 +39,7 @@ comprueba que el código común reproduce la validación cruzada del notebook 01
 **Qué se comprobó:** `pytest` (57 pasan), el Colab completo con las versiones fijadas (Linux, Python 3.13, sin errores) y los parámetros de la medición contra `parametros_por_fold` (coinciden con los más frecuentes).
 **Qué se corrigió:** la repetición de la medición se detenía porque el JSON ya existe (`--salida`); el script ahora escribe `advertencias_medicion` y el cuaderno las muestra; se añadió `requirements-medicion.txt`; K-means se movió para no separar la explicación de su gráfico; se añadieron el requisito de eficiencia, la lectura de las mediciones y una prueba de que los archivos incluidos coinciden con el repositorio. `resultados/eficiencia.json` no se modificó.
 **Pendiente:** ejecutar el cuaderno en Google Colab.
+
+## 2026-12-26: aclaración sobre la fuente de los datos
+**Qué se comprobó:** el enunciado original `docs/enunciado.docx` identifica los datos que proporcionarían los docentes como un catálogo de sismos del USGS. Esta indicación no se había tenido en cuenta al afirmar que la fuente no estaba demostrada.
+**Qué se corrigió:** se atribuye la procedencia al USGS como declaración del enunciado. La preparación del CSV concreto y sus condiciones de uso siguen sin verificarse; se mantienen los hallazgos sobre regularidades compatibles con datos sintéticos y la exposición histórica de prueba.
