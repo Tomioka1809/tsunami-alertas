@@ -1,0 +1,81 @@
+# Plan de cierre del proyecto — 26 de diciembre de 2026
+
+**Objetivo:** terminar hoy el Colab, el paper, el informe de participación y los materiales de exposición. Orden: **Colab → paper → diapositivas → guion y ensayo**. El informe de participación se prepara en paralelo y se cierra después de verificar las tareas. Este documento es una ruta de trabajo, no una afirmación de que las tareas pendientes ya se realizaron.
+
+**Base única de trabajo técnico:** todo el análisis, código necesario, explicaciones, resultados, gráficos, restricciones y evidencias del proyecto deben quedar integrados y visibles en `notebooks/Proyecto_Tsunami_Colab.ipynb`. Ninguna parte necesaria debe depender de consultar otro notebook: los artefactos y el código ya registrados se incorporan o se hacen accesibles desde el Colab autocontenido. Los objetivos y la descripción formal se redactan en el paper, como indicó el equipo; el paper, el informe de participación y las diapositivas son entregables separados que se apoyan en el notebook.
+
+**Fuentes:** indicaciones del docente `Proyecto_semestral_Tsunami_2026-2.docx` (archivo recibido fuera del repositorio), informe `AA_Entrega1_Informe_Desempeno.pdf`, `notebooks/Proyecto_Tsunami_Colab.ipynb`, `notebooks/04_svm_y_analisis_de_errores.ipynb`, `paper/main.tex`, `resultados/`, `docs/decisiones.md`, `docs/hallazgos.md` y `docs/bitacora.md`. Revisión sobre `main` en `1748f73`.
+
+## Punto de partida y reglas
+
+- El Colab único reúne exploración, preprocesamiento, referencias, logística, bosque aleatorio, boosting, SVM, errores y evaluación final guardada. Sus celdas de análisis usan train; contiene también los datos completos comprimidos y no ofrece aislamiento físico de prueba. La sección de prueba es de solo lectura.
+- El modelo y umbral están congelados. La prueba final ya fue evaluada con autorización de los tres; la primera versión ya había consultado esa partición y el EDA histórico incluyó todo el dataset. **No repetir inferencia ni ajustar el modelo, umbral o decisiones con prueba.** La etiqueta es retrospectiva, el dataset parece sintético y no se ha demostrado que sirva para alertas operativas.
+- Mantener los cinco folds fijos, PR-AUC principal y transformaciones aprendidas dentro del pipeline. Las métricas y cifras para el paper deben estar en archivos de `resultados/`; etiquetar claramente train, CV y prueba guardada. No modificar `data/` ni inventar resultados.
+- Las reglas de decisiones, revisiones y aprobación de `AGENTS.md` siguen vigentes para las tareas posteriores: cambios de equipo requieren 2 de 3; cualquier nueva evaluación en prueba requiere los 3. Si un requisito pareciera exigir cambiar el modelo ya evaluado, detener y acordar el protocolo; no presentar una nueva evaluación como independiente.
+
+## Diagnóstico frente a las indicaciones nuevas
+
+| Indicación | Evidencia actual | Trabajo pendiente |
+|---|---|---|
+| Necesidades, requisitos funcionales y no funcionales, criterios medibles | El Colab explica el problema, la meta de recall de train y límites; no hay una matriz completa de interesados, requisitos verificables y prioridades. | Añadir una matriz breve con interesados, requisito, medida, criterio, evidencia y estado; llevar objetivos, título y descripción al paper. No presentar la meta de recall como lograda en prueba: el observado es 0,833. |
+| Salud y seguridad | El Colab explica FN, FP, umbral, incertidumbre y alcance no operativo; hay conteos de CV y prueba guardados. | Conectar explícitamente cada consecuencia con una decisión de diseño y supervisión humana; distinguir objetivo y resultado. |
+| Privacidad y seguridad de la información | El Colab cita documentación del USGS, pero el origen efectivo y la licencia del archivo utilizado no están demostrados por esa cita; se advierten regularidades sintéticas. | Verificar procedencia y licencia reales con evidencia; citar lo comprobado, declarar cualquier incertidumbre y no añadir datos personales. No atribuir el dataset a USGS sin demostración. |
+| Ciberseguridad e integridad | Versiones fijadas, semillas, hashes y comprobaciones del modelo; código y datos versionados. | Explicar qué comprueban y sus límites; documentar riesgo de manipulación, revisión de cambios y dependencias, sin afirmar seguridad completa. |
+| Costo, eficiencia y cero carbono neto | Se justificó la simplicidad del modelo; no se identificó una medición comparable de tiempo, memoria o huella en el Colab. | Medir recursos en train bajo condiciones registradas; evaluar factibilidad de estimar emisiones y documentar supuestos o indisponibilidad. No afirmar carbono cero ni costos reales sin evidencia. |
+| Factores culturales, sociales y ambientales | Se explican errores y una evaluación exploratoria por región, con límites de muestras pequeñas y datos sintéticos. | Relacionar falsas alarmas y omisiones con confianza, accesibilidad, equidad regional, economía y ambiente; distinguir riesgos razonados de impactos medidos y evitar extrapolaciones. |
+| Una técnica no supervisada | El Colab describe cinco grupos geográficos K-means y muestra `resultados/c_regiones.json`; el cálculo está en el notebook 04, celda de validación regional, usando coordenadas de train y semilla 42. | Hacer explícita la técnica, entrada, método, propósito y límites; reproducir o incorporar una demostración ligera en el Colab y contrastar con el resultado guardado. No afirmar que las agrupaciones son regiones reales ni que prueban equidad. |
+| Línea base y ≥3 modelos supervisados | El Colab presenta referencias y logística, random forest, boosting y SVM; resultados y folds están registrados. | Verificar que la tabla y las justificaciones estén completas y sean trazables; no repetir búsquedas largas si basta con resultados guardados verificables. |
+| Limpieza, no fuga, comparación y trazabilidad | EDA, pipelines, folds fijos, comparación, errores e interpretación están documentados; existe exposición histórica de prueba. | Revisar coherencia y reproducibilidad; describir esa exposición sin afirmar independencia plena. Verificar fuentes y citar antecedentes pertinentes. |
+
+## Ruta de trabajo de hoy
+
+Los tiempos son presupuestos relativos orientativos, no horas de inicio. Si quedan menos horas, recortar estética, experimentos opcionales y rondas de redacción, preservando evidencia, revisión y entrega. Una sola persona o agente edita el Colab; los demás trabajan en archivos separados y entregan hallazgos concisos al responsable.
+
+### 1. Colab y evidencias — prioridad máxima (aprox. 3–4 h)
+
+1. **Responsable único del Colab:** partir de `notebooks/Proyecto_Tsunami_Colab.ipynb`; verificar celdas, dependencias, salidas guardadas y `resultados/`. Registrar cualquier discrepancia antes de editar. Mantener la sección de prueba como lectura de artefactos existentes.
+2. **Necesidades y restricciones:** agregar al Colab una tabla de interesados (analistas, comunidades y responsables), necesidades, requisitos funcionales y no funcionales, criterios medibles, prioridad, evidencia y estado. Incluir una matriz de las seis familias de restricciones del diagnóstico, medidas realizadas, mitigaciones y límites. No inventar umbrales operativos ni presentar medidas propuestas como ya alcanzadas. Los objetivos y descripción formal se redactan directamente en el paper.
+3. **No supervisado:** explicar K-means geográfico ya usado en `04_svm_y_analisis_de_errores.ipynb`, sin etiquetas para formar grupos, con coordenadas de train, semilla 42, propósito y limitaciones. Mostrar una reproducción ligera o mecanismo verificable coherente con `c_regiones.json`; las comparaciones ya registradas pueden leerse sin repetir ajustes costosos. Si se plantea PCA u otra técnica que alimente un clasificador, ajustarla dentro de cada fold y tratarla como experimento de train separado; no alterar el modelo congelado.
+4. **Eficiencia:** diseñar una comparación acotada y reproducible con datos de train para la logística y alternativas disponibles, con mismas condiciones, tamaño, hardware, versiones, número de repeticiones y definición de tiempo de ajuste e inferencia; medir memoria si el entorno lo permite. Guardar resultados y método en `resultados/`, incluyendo fallos o métricas no disponibles. Evitar una búsqueda extensa. La huella con CodeCarbon u otra herramienta es una estimación opcional sujeta a medición viable y supuestos registrados; si no se puede medir, declararlo y proponer medición futura. Diferenciar proxies de costos reales de ciclo de vida.
+5. **Integridad y origen:** revisar versiones, semilla, hashes, trazabilidad y fuente/licencia reales del dataset; explicar lo demostrado y las lagunas. No incorporar información personal. Vincular costo de FN/FP, supervisión humana y efectos sociales/ambientales con evidencia o con una evaluación cualitativa identificada como tal.
+6. **Cierre técnico:** ejecutar el Colab en un entorno limpio de principio a fin conforme a su flujo; confirmar que no predice en prueba, revisar que los resultados y gráficos estén disponibles y sean consistentes con archivos registrados, y ejecutar `pytest`. Un integrante distinto revisa el notebook, la fuga y la correspondencia de cifras. Guardar evidencia de ejecución; no declarar éxito si falla. Mantener la versión autocontenida coherente con los archivos añadidos.
+
+**Salida B:** un notebook final autocontenido y ejecutable que reúna todos los pasos, código, evidencia, resultados y explicaciones técnicas, además del código fuente cuando corresponda. Comprobar en una sesión nueva que el material requerido está incluido o se prepara desde el propio notebook, incluidas las nuevas evidencias de eficiencia y K-means; conservar también los archivos en `resultados/` para trazabilidad. Pasar al paper cuando estén identificados los datos y resultados definitivos; si algo queda sin medir, marcarlo como limitación.
+
+### 2. Paper IEEE — después de estabilizar evidencias (aprox. 2–3 h)
+
+El Word exige **máximo 12 páginas**, formato manuscrito IEEE y referencias APA. `paper/main.tex` es actualmente una plantilla con contenido pendiente: completar y compilar el documento, comprobar número de páginas, referencias y figuras. Ajustar el título de la sección existente «Aplicación de la solución» a **«Desarrollo y verificación de la solución»** o asegurar que cubra expresamente lo solicitado.
+
+Lista de control A:
+
+- [ ] Título y descripción del problema; resumen y palabras clave; abstract y key words consistentes con los resultados.
+- [ ] Introducción: contexto, relevancia, antecedentes verificables y objetivos general y específicos del nuevo Word; delimitar que se predice una marca retrospectiva.
+- [ ] Análisis y diseño: interesados, necesidades, requisitos funcionales/no funcionales verificables, criterios de diseño, prioridades y restricciones realistas pertinentes o justificadas como no aplicables.
+- [ ] Desarrollo y verificación: datos y procedencia comprobada, limpieza, prevención de fuga, particiones, técnica no supervisada, línea base, al menos tres supervisados, alternativas, implementación, pruebas y evidencia reproducible; tiempo/memoria y emisiones solo si se midieron o estimaron con método y límites.
+- [ ] Interpretación: métricas para desbalance, selección, errores, FN/FP, resultados por grupos con límites, seguridad pública e impactos sociales, económicos y ambientales; indicar meta de recall de train frente a resultado observado en prueba.
+- [ ] Conclusiones: qué se consiguió, requisitos cumplidos o pendientes, limitaciones, supervisión humana y trabajo futuro; no afirmar uso operativo ni independencia completa de prueba.
+- [ ] Referencias APA y citas comprobadas, figuras legibles con fuente y leyenda, cifras trazables a `resultados/`, coherencia entre paper y Colab y revisión cruzada por otro integrante.
+
+### 3. Informe de participación C — en paralelo; cerrar al final (aprox. 30–45 min)
+
+Usar el PDF adjunto como plantilla: conservar encabezado institucional, grupo 1, coordinador Eduardo, número de informe, orden alfabético y columnas **integrante, tareas asignadas, cumplimiento de tareas (%) y aporte global al proyecto (%)**. Conservar nombres y estructura; actualizar únicamente fechas y tareas según lo pedido. El PDF actual indica 100 % de cumplimiento y 33 % de aporte para cada integrante; conservar esos valores salvo que el equipo acuerde corregirlos, teniendo en cuenta que 33 + 33 + 33 = 99 por redondeo.
+
+Proponer tareas completas para cada fase en que cada integrante realmente participó: exploración, preparación e ingeniería, auditoría y validación, referencias/modelos, análisis de errores y selección, evaluación final y documentación, paper, diapositivas y preparación. **Todos participaron, pero no atribuir tareas específicas, fechas o trabajos futuros sin contrastar con los integrantes, historial y evidencias**; cada integrante valida su fila y los porcentajes antes de entregar. Actualizar la fecha de autoevaluación a la fecha real de aprobación. No modificar todavía el PDF en esta tarea de planificación.
+
+### 4. Diapositivas — después del paper (aprox. 1–2 h)
+
+Usar la plantilla y la carpeta que el equipo proporcionará; no asumir que ya están en el repositorio. Preparar diapositivas legibles que respalden el paper y el Colab, con pocas ideas por lámina y gráficos verificables: problema y necesidades; datos y precauciones; flujo y particiones; restricciones y requisitos; referencias, modelos y K-means; comparación y eficiencia medida; selección; errores y resultados guardados; límites, conclusiones y trabajo futuro. Mostrar de forma clara qué se hizo en cada paso, evitando tablas saturadas. Revisar cifras, fuente y etiquetas train/CV/prueba con el paper; crear y subir la carpeta cuando se disponga de la plantilla.
+
+### 5. Guion, ensayo y preguntas (aprox. 1–1,5 h)
+
+Preparar un guion de **10 minutos** y ensayar con cronómetro; propuesta ajustable: Eduardo 3:20 (problema, necesidades y restricciones), Luis 3:20 (datos, preparación, método y alternativas), Jhon 3:20 (resultados, errores, límites y conclusiones). Cada integrante debe entender el proyecto entero, no solo su tramo. Practicar transiciones y reservar margen dentro de los diez minutos ajustando la lectura.
+
+Ronda de preguntas para los tres: origen y limitaciones del dataset; prevención de fuga y exposición histórica de prueba; folds y PR-AUC; logística frente a las alternativas; K-means y su finalidad; FN/FP y umbral; eficiencia y emisiones medidas o pendientes; sesgo regional; privacidad, integridad y supervisión humana; por qué no es una alerta operativa. Ensayar hasta que cada integrante pueda responder sobre cualquier fase.
+
+**Exposición:** 28/12/2026 desde las 09:00, en un solo acto, 10 minutos por grupo; todos deben participar y los docentes harán preguntas a cada integrante. Según el documento, quien no se presente no será evaluado.
+
+## Coordinación eficiente y cierre
+
+- Dividir por entregables y archivos: un dueño para el Colab, otro para borradores del paper y otro para recopilar evidencia y preparar el informe de participación; acordar responsables reales al iniciar. Los agentes trabajan en ramas y archivos separados; evitar que varios editen el mismo `.ipynb`. Una revisión independiente integra resultados y comprueba afirmaciones con ejecución cuando corresponda. Las tareas grandes siguen el proceso de propuestas y aprobación de `AGENTS.md`; no omitir revisiones por ahorrar tiempo.
+- Para ahorrar tiempo y tokens, cada encargo debe señalar archivo, objetivo, salidas, restricciones y verificación; compartir rutas y conclusiones breves, no copiar notebooks o JSON completos entre agentes. Reutilizar resultados existentes y ejecutar solo lo necesario. El paper se redacta sobre evidencia estabilizada; las diapositivas reutilizan sus figuras y mensajes.
+- Antes de cerrar hoy: comprobar notebook y pruebas, compilar y revisar paper de ≤12 páginas, validar informe de participación con los tres, comprobar consistencia entre entregables, revisar diapositivas y ensayar el guion. El responsable del proyecto subirá **A, B y C** a la plataforma virtual según el documento docente. Las diapositivas se subirán a la carpeta de GitHub cuando exista la plantilla. La grabación se atenderá durante la exposición, fuera de este plan de trabajo.
