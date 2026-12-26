@@ -13,3 +13,7 @@ En la primera integración se comparó `paper-borrador-tomioka1809.md` (revisió
 La revisión `paper-cruzada-tomioka1809.md` se basó en `2066f9b` y comprobó los resultados, la figura y la declaración de límites. Se incorporaron su tabla de requisitos y estados, los objetivos específicos completos, la prioridad alta de privacidad y factores culturales/sociales/ambientales, las necesidades como propuestas por validar, la explicación de la marca retrospectiva y una conclusión con precisión, errores por magnitud, importancia de variables, eficiencia y partición no temporal. En los resultados se usa «falsos positivos» para no sugerir alertas emitidas. El objetivo de evitar fuga se mantiene junto con la limitación explícita de exposición histórica, sin afirmar que se cumplió plenamente.
 
 La ejecución en Google Colab de Luis, las condiciones de uso del CSV y la aprobación del equipo siguen pendientes de confirmación; no se han supuesto resueltos.
+
+## Verificación de la versión ampliada (tomioka1809)
+
+Las figuras coinciden byte a byte con las salidas del cuaderno; `resultados/eda_paper.json` se reproduce salvo redondeo (3e-16); los dos antecedentes dicen lo que el texto les atribuye. Se corrigió: la frase sobre Google Colab (ya ejecutado según el PR #20, aún sin merge), una referencia anticipada que desordenaba la numeración de figuras, las siglas Brier, RSS y OOF sin definir y las mayúsculas de ROC, SMOTE y PCM en las referencias. No se repitió la evaluación en prueba.
