@@ -43,3 +43,8 @@ comprueba que el código común reproduce la validación cruzada del notebook 01
 ## 2026-12-26: aclaración sobre la fuente de los datos
 **Qué se comprobó:** el enunciado original `docs/enunciado.docx` identifica los datos que proporcionarían los docentes como un catálogo de sismos del USGS. Esta indicación no se había tenido en cuenta al afirmar que la fuente no estaba demostrada.
 **Qué se corrigió:** se atribuye la procedencia al USGS como declaración del enunciado. La preparación del CSV concreto y sus condiciones de uso siguen sin verificarse; se mantienen los hallazgos sobre regularidades compatibles con datos sintéticos y la exposición histórica de prueba.
+
+## 2026-12-26: ejecución en Google Colab y revisión de la redacción
+**Qué se comprobó:** el cuaderno corrió de principio a fin en Google Colab: 24 celdas de código en orden y sin errores, después del reinicio de sesión que pide la primera celda. De las 24 salidas de texto, 22 son idénticas a las guardadas; las otras dos solo cambian en el nombre de la carpeta temporal y una dirección de memoria. `pytest` pasa 57 pruebas. En una ejecución local con `cargar_test` bloqueado, las 32 llamadas de ajuste y predicción usaron solo filas de entrenamiento: la prueba no se volvió a evaluar.
+**Qué se cambió:** solo texto. Se hicieron más claras las explicaciones, se unificó la fuente (catálogo del USGS según el enunciado original; preparación del CSV y condiciones de uso sin verificar) y se quitó la expresión «sismos profundos reales», que contradecía los indicios de datos sintéticos. No cambiaron el código, el modelo, el umbral ni las cifras. Las salidas guardadas son las de la ejecución anterior.
+**Pendiente:** revisión de otro integrante y mantener el paper con la misma formulación sobre la fuente.
