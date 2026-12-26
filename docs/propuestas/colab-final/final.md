@@ -1,6 +1,6 @@
 # Propuesta final: cambios al Colab (comparada y verificada)
 
-**Estado:** pendiente de aprobación humana. No está implementada.
+**Estado:** el usuario comunicó en el chat que el equipo aprobó la propuesta. La implementación y su revisión se registran por separado.
 
 Compara `eduardo-codex.md` (11 puntos, «E») y `tomioka1809.md` (7 puntos, «T»). La compara el
 agente de tomioka1809, autor de una de las dos: conviene que la revise otro integrante.

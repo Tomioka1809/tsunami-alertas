@@ -1,0 +1,303 @@
+{
+  "fecha_utc": "2026-12-26T21:28:21.134494+00:00",
+  "datos": "solo train; mismo lote para inferencia; sin métricas predictivas",
+  "filas_train": 6400,
+  "repeticiones": 10,
+  "pais_estimado": "PER",
+  "hardware": {
+    "procesador": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+    "sistema": "Windows-11-10.0.26300-SP0",
+    "cpu_logicos": 12,
+    "ram_total_bytes": 16890322944
+  },
+  "versiones": {
+    "python": "3.13.2",
+    "numpy": "2.2.4",
+    "scikit-learn": "1.7.1",
+    "codecarbon": "3.3.3",
+    "psutil": "7.2.2"
+  },
+  "metodo": "1 hilo; ajuste completo de pipeline con hiperparámetros fijos y predict_proba sobre train; RSS pico del proceso muestreado cada 10 ms, no memoria incremental; emisiones estimadas por CodeCarbon para 10 ajustes e inferencias por modelo, incluye sobrecarga de medición. No equivale a búsqueda ni costos operativos.",
+  "modelos": {
+    "logistica": {
+      "parametros": {
+        "clf__C": "1",
+        "clf__max_iter": "5000",
+        "clf__random_state": "None"
+      },
+      "ajuste_segundos": {
+        "mediana": 0.03369704994838685,
+        "minimo": 0.02814480010420084,
+        "maximo": 0.037928099976852536,
+        "repeticiones": [
+          0.03786229994148016,
+          0.03368310001678765,
+          0.033521899953484535,
+          0.03062950004823506,
+          0.02814480010420084,
+          0.03541949996724725,
+          0.037928099976852536,
+          0.03452610014937818,
+          0.028652400011196733,
+          0.03371099987998605
+        ]
+      },
+      "inferencia_segundos": {
+        "mediana": 0.0110414499649778,
+        "minimo": 0.009421100141480565,
+        "maximo": 0.013214000035077333,
+        "repeticiones": [
+          0.010994399897754192,
+          0.011426599929109216,
+          0.010949700139462948,
+          0.009421100141480565,
+          0.009566999971866608,
+          0.013214000035077333,
+          0.011013600043952465,
+          0.012200299883261323,
+          0.011069299886003137,
+          0.011547600151970983
+        ]
+      },
+      "rss_pico_mib": {
+        "mediana": 160.68359375,
+        "minimo": 155.83984375,
+        "maximo": 163.66015625,
+        "repeticiones": [
+          155.83984375,
+          157.15234375,
+          159.5703125,
+          158.98828125,
+          160.90625,
+          160.4609375,
+          161.3515625,
+          161.9765625,
+          163.66015625,
+          163.109375
+        ]
+      },
+      "emisiones_kg_co2eq_10_corridas": 5.475361807871298e-07,
+      "metodos_codecarbon": [
+        "RAM()",
+        "CPU(Cpu Load)"
+      ],
+      "codecarbon_cpu_model": "13th Gen Intel(R) Core(TM) i7-1355U",
+      "codecarbon_cpu_power_w": 5.05680422454712,
+      "codecarbon_energia_cpu_kwh": 7.988026005782849e-07,
+      "codecarbon_energia_total_kwh": 2.2981581565042172e-06
+    },
+    "random_forest": {
+      "parametros": {
+        "clf__max_depth": "5",
+        "clf__max_leaf_nodes": "None",
+        "clf__min_samples_leaf": "10",
+        "clf__n_estimators": "200",
+        "clf__random_state": "42"
+      },
+      "ajuste_segundos": {
+        "mediana": 1.3574288500240073,
+        "minimo": 1.3348681998904794,
+        "maximo": 1.5018237000331283,
+        "repeticiones": [
+          1.5018237000331283,
+          1.3703515999950469,
+          1.3924376000650227,
+          1.3543211999349296,
+          1.356435399968177,
+          1.3410761998966336,
+          1.3584223000798374,
+          1.3348681998904794,
+          1.3651149000506848,
+          1.346576200099662
+        ]
+      },
+      "inferencia_segundos": {
+        "mediana": 0.04774720000568777,
+        "minimo": 0.04436619998887181,
+        "maximo": 0.05236679990775883,
+        "repeticiones": [
+          0.051240199944004416,
+          0.05236679990775883,
+          0.049976499984040856,
+          0.047114399960264564,
+          0.04983039991930127,
+          0.04511750000528991,
+          0.04838000005111098,
+          0.04466559994034469,
+          0.04683470004238188,
+          0.04436619998887181
+        ]
+      },
+      "rss_pico_mib": {
+        "mediana": 162.908203125,
+        "minimo": 162.38671875,
+        "maximo": 163.37109375,
+        "repeticiones": [
+          162.38671875,
+          162.796875,
+          162.67578125,
+          162.671875,
+          162.8203125,
+          162.99609375,
+          163.0234375,
+          163.05078125,
+          163.359375,
+          163.37109375
+        ]
+      },
+      "emisiones_kg_co2eq_10_corridas": 1.4253269164522597e-05,
+      "metodos_codecarbon": [
+        "RAM()",
+        "CPU(Cpu Load)"
+      ],
+      "codecarbon_cpu_model": "13th Gen Intel(R) Core(TM) i7-1355U",
+      "codecarbon_cpu_power_w": 5.124410980669447,
+      "codecarbon_energia_cpu_kwh": 2.0347524621014115e-05,
+      "codecarbon_energia_total_kwh": 5.9824844342172495e-05
+    },
+    "hist_gradient_boosting": {
+      "parametros": {
+        "clf__early_stopping": "False",
+        "clf__l2_regularization": "1.0",
+        "clf__learning_rate": "0.05",
+        "clf__max_depth": "None",
+        "clf__max_iter": "150",
+        "clf__max_leaf_nodes": "7",
+        "clf__min_samples_leaf": "20",
+        "clf__random_state": "42"
+      },
+      "ajuste_segundos": {
+        "mediana": 0.20720354991499335,
+        "minimo": 0.20209729997441173,
+        "maximo": 0.2886221001390368,
+        "repeticiones": [
+          0.20685760001651943,
+          0.20607890002429485,
+          0.2886221001390368,
+          0.2074676000047475,
+          0.20209729997441173,
+          0.21114940010011196,
+          0.20305160013958812,
+          0.20693949982523918,
+          0.2137933000922203,
+          0.21211610012687743
+        ]
+      },
+      "inferencia_segundos": {
+        "mediana": 0.06607074989005923,
+        "minimo": 0.060961300041526556,
+        "maximo": 0.07124979980289936,
+        "repeticiones": [
+          0.06941489991731942,
+          0.07124979980289936,
+          0.060961300041526556,
+          0.06458320003002882,
+          0.06475610006600618,
+          0.06249170005321503,
+          0.06549649988301098,
+          0.0686816000379622,
+          0.06664499989710748,
+          0.0684366999194026
+        ]
+      },
+      "rss_pico_mib": {
+        "mediana": 163.65234375,
+        "minimo": 163.55859375,
+        "maximo": 164.41015625,
+        "repeticiones": [
+          163.6171875,
+          163.625,
+          163.6015625,
+          163.65234375,
+          163.67578125,
+          164.41015625,
+          163.55859375,
+          163.65234375,
+          164.3984375,
+          164.08203125
+        ]
+      },
+      "emisiones_kg_co2eq_10_corridas": 2.8514538865640112e-06,
+      "metodos_codecarbon": [
+        "RAM()",
+        "CPU(Cpu Load)"
+      ],
+      "codecarbon_cpu_model": "13th Gen Intel(R) Core(TM) i7-1355U",
+      "codecarbon_cpu_power_w": 6.413436721556293,
+      "codecarbon_energia_cpu_kwh": 4.078127189311666e-06,
+      "codecarbon_energia_total_kwh": 1.1968326911076647e-05
+    },
+    "svm_calibrada": {
+      "parametros": {
+        "cv": "None",
+        "ensemble": "False",
+        "estimator__clf__C": "1",
+        "estimator__clf__gamma": "0.1"
+      },
+      "ajuste_segundos": {
+        "mediana": 0.6931259500561282,
+        "minimo": 0.6646853000856936,
+        "maximo": 0.7624621000140905,
+        "repeticiones": [
+          0.6646853000856936,
+          0.7034461000002921,
+          0.6936787001322955,
+          0.670392100000754,
+          0.6942061998415738,
+          0.7190851999912411,
+          0.6775582998525351,
+          0.6925731999799609,
+          0.7624621000140905,
+          0.6780344999860972
+        ]
+      },
+      "inferencia_segundos": {
+        "mediana": 0.18551724997814745,
+        "minimo": 0.17953069997020066,
+        "maximo": 0.23187119979411364,
+        "repeticiones": [
+          0.17953069997020066,
+          0.1883911001496017,
+          0.23187119979411364,
+          0.18049389985390007,
+          0.1844455001410097,
+          0.1855830999556929,
+          0.19895350001752377,
+          0.185451400000602,
+          0.18758580018766224,
+          0.18104449985548854
+        ]
+      },
+      "rss_pico_mib": {
+        "mediana": 171.791015625,
+        "minimo": 171.0234375,
+        "maximo": 172.34375,
+        "repeticiones": [
+          171.2578125,
+          171.91796875,
+          171.65625,
+          171.98046875,
+          172.34375,
+          171.9921875,
+          171.953125,
+          171.6640625,
+          171.33203125,
+          171.0234375
+        ]
+      },
+      "emisiones_kg_co2eq_10_corridas": 8.979939034061997e-06,
+      "metodos_codecarbon": [
+        "RAM()",
+        "CPU(Cpu Load)"
+      ],
+      "codecarbon_cpu_model": "13th Gen Intel(R) Core(TM) i7-1355U",
+      "codecarbon_cpu_power_w": 5.232474750541402,
+      "codecarbon_energia_cpu_kwh": 1.3033731578330673e-05,
+      "codecarbon_energia_total_kwh": 3.769124463404825e-05
+    }
+  },
+  "advertencias_medicion": [
+    "CodeCarbon no pudo detectar el número de sockets físicos mediante PowerShell y usó un valor de respaldo.",
+    "CPU sin contador de energía disponible: modo cpu_load; modelo no reconocido, potencia de referencia estimada de 4 W por hilo (48 W para 12 hilos). RAM estimada. País PER supuesto."
+  ]
+}
