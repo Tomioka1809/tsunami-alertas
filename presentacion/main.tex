@@ -1,34 +1,415 @@
 \documentclass[xcolor={svgnames,table},t]{beamer}
 
 %% Plantilla guinda (paleta "vino" en estilo.tex), tema Madrid y escudos UNSAAC.
-%% Exposición: 10 minutos y participan los tres.
+%% Exposición: 10 minutos y participan los tres (3:20 cada uno, según el plan de cierre).
+%% Las cifras son las de paper/main.tex y resultados/. Figuras: presentacion/figuras.py.
 \input{estilo}
+\usepackage{booktabs}
+\graphicspath{{images/}{../paper/figuras/}}
 
 \begin{document}
 
+%% ===================== EDUARDO (3:20) =====================
 \begin{frame}
   \titlepage
 \end{frame}
 
 \logo{\includegraphics[height=0.72cm]{Escudo_UNSAAC.png}}
 
-\section{Sección}
+\section{Problema}
 
-\begin{frame}{Título de la diapositiva}
+\begin{frame}{\textquestiondown{}Qué sismos requieren atención?}
+  \begin{columns}[T,onlytextwidth]
+  \begin{column}{0.55\textwidth}
+    \begin{block}{El problema}
+      \small
+      \begin{itemize}
+        \item Un tsunami puede llegar a la costa en minutos, pero no todo sismo grande lo produce.
+        \item Hay dos formas de fallar: \enfasis{omitir} un evento o dar una \enfasis{falsa alarma}.
+        \item Los casos de interés son muy pocos.
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.41\textwidth}
+    \tarjeta{Eventos con marca en entrenamiento}{\centering \dato{2,6\,\%}\\[3pt] 167 de 6\,400 sismos}
+  \end{column}
+  \end{columns}
+  \vspace{0.35cm}
+  \begin{alertblock}{Qué predecimos}
+    \small Una \textbf{marca retrospectiva} del catálogo. No confirma que hubo un tsunami, y el prototipo \textbf{no es un sistema de alerta}.
+  \end{alertblock}
+  \fuente{Fuentes: enunciado del proyecto y \texttt{resultados/eda\_paper.json}.}
+\end{frame}
+
+\begin{frame}{Necesidades y requisitos verificables}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}Y>{\raggedright\arraybackslash}p{3.5cm}@{}}
+    \toprule
+    \textbf{Interesado} & \textbf{Requisito} & \textbf{Estado} \\
+    \midrule
+    Analistas & Probabilidad y clasificación con un umbral fijado & Cumple en el ejercicio \\
+    Analistas & Mostrar precisión, omisiones y falsas alarmas & Cumple \\
+    Comunidades & Recobrado (\emph{recall}) de al menos 0,90 & \enfasis{No alcanzado}: 0,833 en prueba \\
+    Equipo & Reconstruir el modelo con versiones y huellas & Cumple \\
+    Autoridades y comunidades & Respuesta a tiempo y eficacia con eventos reales & \enfasis{No medido} \\
+    \bottomrule
+  \end{tabularx}
+  \fuente{Las necesidades se deducen del problema; falta validarlas con los interesados. Fuente: Tabla de requisitos del \emph{paper} y cuaderno final.}
+\end{frame}
+
+\begin{frame}{Restricciones realistas del diseño}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.75cm}c>{\raggedright\arraybackslash}p{3.7cm}Y@{}}
+    \toprule
+    \textbf{Restricción} & \textbf{Prioridad} & \textbf{Cómo se atiende} & \textbf{Límite} \\
+    \midrule
+    Salud y seguridad pública & Alta & Contar omisiones y falsas alarmas; supervisión humana & Sin validación operativa \\
+    Privacidad e información & Alta & Sin datos personales; fuente citada & Condiciones de uso sin verificar \\
+    Ciberseguridad & Alta & Versiones, semillas y huellas & Detecta cambios, no los impide \\
+    Cultural, social y ambiental & Alta & Análisis de errores y por grupos geográficos & Impactos no medidos \\
+    Costo del ciclo de vida & Media & Preferir el modelo simple; medir tiempos & Sin costos monetarios \\
+    Carbono y recursos & Media & Memoria y emisiones estimadas & No demuestra carbono cero \\
+    \bottomrule
+  \end{tabularx}
+  \fuente{Fuente: sección \guillemotleft{}Restricciones realistas\guillemotright{} del \emph{paper}.}
+\end{frame}
+
+%% ===================== LUIS (3:20) =====================
+\section{Datos y método}
+
+\begin{frame}{Los datos y sus precauciones}
+  \begin{columns}[T,onlytextwidth]
+  \begin{column}{0.5\textwidth}
+    \begin{block}{Qué encontramos en entrenamiento}
+      \footnotesize
+      \begin{itemize}
+        \item Siete variables con cerca de 2\,\% de nulos; sin duplicados.
+        \item Los 167 positivos tienen magnitud $\geq$ 5,5 y menos de 70 km de profundidad.
+      \end{itemize}
+    \end{block}
+    \begin{alertblock}{Precaución}
+      \footnotesize El enunciado atribuye los datos al catálogo del USGS, pero el CSV tiene regularidades \textbf{compatibles con datos sintéticos}. No hemos verificado cómo se preparó.
+    \end{alertblock}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{eda_magnitud.pdf}\\
+    {\scriptsize Cada clase suma 1: las alturas no son conteos.}
+  \end{column}
+  \end{columns}
+  \fuente{8\,000 eventos en total; la figura usa solo entrenamiento. Fuente: \texttt{resultados/eda\_paper.json}.}
+\end{frame}
+
+\begin{frame}{Preparación y validación}
+  \centering
+  \begin{tikzpicture}[
+      caja/.style={draw=primario,fill=suave!30,rounded corners=2pt,align=center,font=\scriptsize,minimum height=0.95cm,inner sep=3pt},
+      fuerte/.style={caja,fill=primario,text=white},
+      flecha/.style={-{Stealth[length=2mm]},primario,thick}]
+    \node[caja,text width=2.5cm] (total) at (0,0) {\textbf{8\,000 eventos}\\80/20, semilla 42};
+    \node[caja,text width=3.6cm] (train) at (4.35,0.65) {\textbf{Entrenamiento: 6\,400}\\5 folds externos y 3 internos};
+    \node[caja,text width=3.6cm] (test) at (4.35,-0.65) {\textbf{Prueba: 1\,600}\\reservada para el final};
+    \node[fuerte,text width=2.1cm] (final) at (8.7,0) {\textbf{Evaluación final}\\umbral ya fijado};
+    \draw[flecha] (total) -- (train.west);
+    \draw[flecha] (total) -- (test.west);
+    \draw[flecha] (train.east) -- (final);
+    \draw[flecha] (test.east) -- (final);
+  \end{tikzpicture}
+
+  \vspace{0.3cm}
+  \begin{block}{Todo dentro del \emph{pipeline}, ajustado en cada fold}
+    \centering
+    \begin{tikzpicture}[
+        paso/.style={draw=acento,fill=white,rounded corners=2pt,align=center,font=\scriptsize,text width=1.62cm,minimum height=0.95cm,inner sep=2pt},
+        flecha/.style={-{Stealth[length=1.6mm]},acento,thick},node distance=0.3cm]
+      \node[paso] (a) {Derivar variables};
+      \node[paso,right=of a] (b) {Imputar nulos};
+      \node[paso,right=of b] (c) {Recortar en p99};
+      \node[paso,right=of c] (d) {Escalar y codificar};
+      \node[paso,right=of d,fill=primario,text=white] (e) {Modelo};
+      \foreach \x/\y in {a/b,b/c,c/d,d/e} \draw[flecha] (\x) -- (\y);
+    \end{tikzpicture}
+  \end{block}
+  \raggedright\footnotesize
+  \begin{itemize}
+    \item \enfasis{12 variables originales} y una derivada: la magnitud si la profundidad es menor que 70 km.
+    \item La prueba \textbf{no es plenamente independiente}: una versión anterior ya la había consultado.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Alternativas que probamos}
   \begin{columns}[T,onlytextwidth]
   \begin{column}{0.48\textwidth}
-    \begin{block}{Bloque}
+    \begin{block}{Supervisadas}
+      \footnotesize
+      \textbf{Referencias}
       \begin{itemize}
-        \item Idea principal.
-        \item \enfasis{Resaltado}.
+        \item Prevalencia
+        \item Regla de magnitud y profundidad
+      \end{itemize}
+      \textbf{Modelos}
+      \begin{itemize}
+        \item Regresión logística
+        \item Bosque aleatorio
+        \item \emph{Gradient boosting}
+        \item SVM calibrada
       \end{itemize}
     \end{block}
   \end{column}
   \begin{column}{0.48\textwidth}
-    \tarjeta{Tarjeta}{\centering \dato{00}\\[2pt] descripción de la cifra}
+    \begin{block}{No supervisada: K-means}
+      \footnotesize
+      \begin{itemize}
+        \item Cinco grupos según las coordenadas, sin usar la marca.
+        \item Dejamos fuera un grupo cada vez: PR-AUC de \enfasis{0,720}, frente a 0,716 con los folds comunes.
+        \item Es exploratorio: no son regiones reales ni prueba equidad.
+      \end{itemize}
+    \end{block}
   \end{column}
   \end{columns}
-  \fuente{Fuente: archivo de \texttt{resultados/}.}
+  \begin{alertblock}{Métrica principal: PR-AUC}
+    \footnotesize Con 2,6\,\% de positivos, decir siempre \guillemotleft{}sin marca\guillemotright{} acierta casi todo y no detecta nada.
+  \end{alertblock}
+  \fuente{Fuente: \texttt{resultados/c\_regiones.json}. La regla es optimista: sus cortes se vieron con todos los datos.}
+\end{frame}
+
+\begin{frame}{Ninguna alternativa superó con margen a la logística}
+  \centering
+  \includegraphics[width=0.93\textwidth]{comparacion.pdf}
+
+  \begin{columns}[T,onlytextwidth]
+  \begin{column}{0.48\textwidth}
+    \tarjeta{Regla acordada antes}{Otro modelo la reemplaza solo si supera su PR-AUC en más que su desviación: 0,712 + 0,052 = 0,764.}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \tarjeta{Modelo final}{Logística sin pesos, $C=1$ y umbral \textbf{0,0798}, elegido en entrenamiento para un recobrado de 0,90.}
+  \end{column}
+  \end{columns}
+  \raggedright\fuente{Cinco folds externos de entrenamiento. Fuente: \texttt{e2\_*.json}, \texttt{b\_*.json} y \texttt{c\_svm\_rbf.json}.}
+\end{frame}
+
+%% ===================== JHON (3:20) =====================
+\section{Resultados}
+
+\begin{frame}{Eficiencia: la logística es la más rápida}
+  \centering\footnotesize
+  \renewcommand{\arraystretch}{1.4}
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{lrrrr}
+    \toprule
+    \textbf{Modelo} & \textbf{Ajuste (s)} & \textbf{Inferencia (s)} & \textbf{Memoria (MiB)} & \textbf{CO$_2$e (mg)} \\
+    \midrule
+    \rowcolor{acento!18} \textbf{Logística} & \textbf{0,034} & \textbf{0,011} & 161 & \textbf{0,55} \\
+    \emph{Gradient boosting} & 0,207 & 0,066 & 164 & 2,85 \\
+    SVM calibrada & 0,693 & 0,186 & 172 & 8,98 \\
+    Bosque aleatorio & 1,357 & 0,048 & 163 & 14,25 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.45cm}
+  \raggedright\footnotesize
+  \begin{itemize}
+    \item El bosque tarda unas \enfasis{40 veces} más en ajustarse, sin mejorar la PR-AUC.
+    \item La memoria es la de todo el proceso: no distingue a los modelos.
+    \item Las emisiones son una \textbf{estimación} para diez corridas, no una medición, y no demuestran carbono cero.
+  \end{itemize}
+  \fuente{Medianas de diez repeticiones sobre entrenamiento, en un solo equipo. CodeCarbon, con Perú como país supuesto. Fuente: \texttt{resultados/eficiencia.json}.}
+\end{frame}
+
+\begin{frame}{En prueba no alcanzamos la meta de recobrado}
+  \begin{columns}[T,onlytextwidth]
+  \begin{column}{0.47\textwidth}
+    \centering
+    \begin{tikzpicture}[
+        celda/.style={minimum width=2.05cm,minimum height=1.4cm,align=center,font=\scriptsize},
+        rot/.style={font=\tiny,align=center}]
+      \node[celda,fill=suave!30] at (0,0) {{\Large\textbf{1\,491}}\\aciertos};
+      \node[celda,fill=acento!30] at (2.12,0) {{\Large\textbf{67}}\\falsas alarmas};
+      \node[celda,fill=primario!22] at (0,-1.47) {{\Large\textbf{7}}\\omisiones};
+      \node[celda,fill=primario,text=white] at (2.12,-1.47) {{\Large\textbf{35}}\\detectados};
+      \node[rot] at (0,1.08) {Predice\\sin marca};
+      \node[rot] at (2.12,1.08) {Predice\\con marca};
+      \node[rot,rotate=90] at (-1.45,0) {Real\\sin marca};
+      \node[rot,rotate=90] at (-1.45,-1.47) {Real\\con marca};
+    \end{tikzpicture}
+  \end{column}
+  \begin{column}{0.5\textwidth}
+    \tarjeta{Recobrado (meta: 0,90)}{\centering \dato{0,833}\\[2pt] 35 de 42; Wilson 95\,\%: 0,694 a 0,917}
+    \vspace{0.05cm}
+    \tarjeta{Precisión}{\centering \dato{0,343}\\[2pt] 35 de 102 predicciones positivas}
+  \end{column}
+  \end{columns}
+  \vspace{0.1cm}
+  \centering\scriptsize
+  \begin{tabular}{lccccc}
+    \toprule
+     & \textbf{PR-AUC} & \textbf{ROC AUC} & \textbf{Recobrado} & \textbf{Precisión} & \textbf{Brier} \\
+    \midrule
+    Validación cruzada & 0,712 & 0,986 & 0,904 & 0,393 & 0,013 \\
+    Prueba & \textbf{0,653} & \textbf{0,976} & \textbf{0,833} & \textbf{0,343} & \textbf{0,015} \\
+    \bottomrule
+  \end{tabular}
+  \raggedright\fuente{1\,600 eventos. Comparación solo descriptiva. Fuente: \texttt{resultados/evaluacion\_prueba.json}.}
+\end{frame}
+
+\begin{frame}{Las omisiones se concentran entre 5,5 y 5,9}
+  \begin{columns}[T,onlytextwidth]
+  \begin{column}{0.56\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{errores.pdf}\\
+    {\scriptsize Entrenamiento, predicciones fuera de fold}
+  \end{column}
+  \begin{column}{0.41\textwidth}
+    \footnotesize
+    \textbf{Positivos omitidos por magnitud}\\[3pt]
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{@{}lcc@{}}
+      \toprule
+       & Validación & Prueba \\
+      \midrule
+      5,5--5,9 & \enfasis{13 de 14} & \enfasis{4 de 4} \\
+      6,0--6,4 & 3 de 41 & 2 de 12 \\
+      Desde 6,5 & 0 de 112 & 1 de 26 \\
+      \bottomrule
+    \end{tabular}
+
+    \vspace{0.3cm}
+    \begin{itemize}
+      \item El recobrado global oculta esta diferencia.
+      \item De las 233 falsas alarmas, 151 están entre 6,0 y 6,4.
+      \item Son grupos pequeños: no dan tasas estables.
+    \end{itemize}
+  \end{column}
+  \end{columns}
+  \fuente{Fuente: \texttt{resultados/c\_errores.json}, \texttt{e2\_logistica\_umbrales.json} y \texttt{evaluacion\_prueba.json}.}
+\end{frame}
+
+\begin{frame}{Límites y uso responsable}
+  \begin{columns}[T,onlytextwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{block}{Qué limita estos resultados}
+      \footnotesize
+      \begin{itemize}
+        \item Datos compatibles con un origen sintético; preparación del CSV sin verificar.
+        \item La prueba ya se había consultado.
+        \item Partición aleatoria, no temporal.
+        \item No sabemos si todas las variables están disponibles a tiempo.
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{block}{Qué implica para las personas}
+      \footnotesize
+      \begin{itemize}
+        \item Una \textbf{omisión} dejaría sin priorizar un evento relevante.
+        \item Las \textbf{falsas alarmas} podrían causar movilizaciones innecesarias y fatiga.
+        \item Son riesgos razonados, \textbf{no impactos medidos}.
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \end{columns}
+  \vspace{0.3cm}
+  \begin{alertblock}{Uso responsable}
+    \small El modelo no emite alertas ni reemplaza a los analistas: la decisión debe seguir en manos de personas.
+  \end{alertblock}
+\end{frame}
+
+\section{Conclusiones}
+
+\begin{frame}{Conclusiones y trabajo futuro}
+  \begin{block}{Conclusiones}
+    \small
+    \begin{itemize}
+      \item La \enfasis{regresión logística} se mantuvo: ninguna alternativa la superó con margen y fue la más rápida.
+      \item En prueba detectó \enfasis{35 de 42} eventos con marca, con 67 falsas alarmas: la meta de 0,90 \textbf{no se alcanzó}.
+      \item Se apoya casi solo en la magnitud y la profundidad, y omite sobre todo eventos de magnitud 5,5 a 5,9.
+    \end{itemize}
+  \end{block}
+  \begin{block}{Antes de pensar en un uso real}
+    \small
+    \begin{itemize}
+      \item Verificar el origen de los datos.
+      \item Validar con datos independientes y en orden temporal.
+      \item Trabajar con expertos, autoridades y comunidades.
+    \end{itemize}
+  \end{block}
+  \vspace{0.1cm}
+  \centering\enfasis{Gracias. \textquestiondown{}Preguntas?}
+\end{frame}
+
+%% ===================== RESPALDO PARA PREGUNTAS =====================
+\appendix
+
+\begin{frame}{Respaldo: tratamiento del desbalance}
+  \centering\footnotesize
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Modelo y estrategia} & \textbf{PR-AUC} & \textbf{Omisiones} & \textbf{Falsas alarmas} & \textbf{Brier} \\
+    \midrule
+    \rowcolor{acento!18} Logística sin pesos & 0,712 & 16 & 233 & 0,013 \\
+    Logística ponderada & 0,709 & 16 & 270 & 0,044 \\
+    Logística con SMOTENC & 0,721 & 14 & 271 & 0,038 \\
+    Bosque sin pesos & 0,710 & 17 & 258 & 0,013 \\
+    Bosque ponderado & 0,685 & 16 & 213 & 0,018 \\
+    Bosque con SMOTENC & 0,603 & 12 & 250 & 0,028 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.4cm}
+  \raggedright\footnotesize
+  \begin{itemize}
+    \item SMOTENC mejora la PR-AUC en 0,009, menos que la desviación de 0,052, y empeora el Brier.
+    \item El bosque ponderado da 20 falsas alarmas menos que la logística, pero su PR-AUC es menor.
+  \end{itemize}
+  \fuente{Validación cruzada en entrenamiento. Fuente: \texttt{resultados/e2\_logistica\_umbrales.json} y \texttt{b\_random\_forest\_umbral.json}.}
+\end{frame}
+
+\begin{frame}{Respaldo: curvas en prueba}
+  \centering
+  \includegraphics[width=0.49\textwidth]{prueba_curva_pr.png}\hfill
+  \includegraphics[width=0.49\textwidth]{prueba_curva_roc.png}
+
+  \vspace{0.3cm}
+  \raggedright\footnotesize
+  La ROC se ve casi perfecta porque hay 1\,558 negativos: 67 falsas alarmas son una fracción pequeña de ellos, pero dos de cada tres predicciones positivas.
+  \fuente{Fuente: \texttt{resultados/evaluacion\_prueba.json}.}
+\end{frame}
+
+\begin{frame}{Respaldo: en qué se apoya el modelo}
+  \begin{columns}[T,onlytextwidth]
+  \begin{column}{0.48\textwidth}
+    \tarjeta{Al desordenar la magnitud}{\centering \dato{0,667}\\[2pt] caída media de PR-AUC}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \tarjeta{Al desordenar la profundidad}{\centering \dato{0,326}\\[2pt] caída media de PR-AUC}
+  \end{column}
+  \end{columns}
+  \vspace{0.4cm}
+  \small
+  \begin{itemize}
+    \item Las otras diez variables quedan por debajo de 0,006 en valor absoluto.
+    \item Se conservan porque los docentes pidieron usar al menos 7 u 8 originales, no porque mejoren el resultado.
+    \item Son asociaciones con la marca, no causas físicas.
+  \end{itemize}
+  \fuente{Importancia por permutación en los folds de validación. Fuente: \texttt{resultados/c\_interpretacion.json}.}
+\end{frame}
+
+\begin{frame}{Respaldo: reproducibilidad e integridad}
+  \small
+  \begin{itemize}
+    \item El código del cuaderno corrió completo en Google Colab, tras reiniciar la sesión, y pasan 57 pruebas automáticas.
+    \item Versiones y semillas fijas; huellas de los datos y del código.
+    \item El modelo se reconstruye y se compara con el registro congelado.
+    \item El modelo congelado se evaluó una vez en prueba, con la autorización de los tres. El cuaderno solo lee esos resultados.
+  \end{itemize}
+  \vspace{0.3cm}
+  \begin{alertblock}{Qué no garantiza}
+    \footnotesize Una huella detecta diferencias, pero no impide manipulaciones ni demuestra que los datos originales sean auténticos.
+  \end{alertblock}
+  \fuente{Fuente: cuaderno final y \texttt{resultados/modelo\_final.json}.}
 \end{frame}
 
 \end{document}

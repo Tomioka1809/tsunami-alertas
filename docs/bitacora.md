@@ -57,3 +57,8 @@ comprueba que el código común reproduce la validación cruzada del notebook 01
 **Qué se comprobó:** las 24 celdas de código y sus salidas coinciden con las de `main` anteriores a la integración; las seis figuras usadas por el paper coinciden con las salidas del cuaderno. Las métricas principales de prueba, la fuente declarada y las limitaciones coinciden entre cuaderno, paper y resultados guardados. `pytest` pasó 57 pruebas y el paper compiló en diez páginas.
 **Ejecución local:** el cuaderno completo se ejecutó en un kernel local sin celdas de error; el proceso ejecutor devolvió un código de salida anómalo después de informar la finalización. La ejecución en Google Colab comunicada por Luis corresponde a la versión anterior a sus últimos cambios de texto. No se volvió a evaluar la prueba.
 **Integración:** se conservaron ambas entradas al resolver el conflicto de esta bitácora. La preparación del CSV y sus condiciones de uso siguen sin verificarse.
+
+## 2026-12-26: diapositivas de la exposición
+**Qué se hizo:** `presentacion/main.tex`, sobre la plantilla del equipo: 13 diapositivas en el orden del plan de cierre y 4 de respaldo para preguntas. `presentacion/figuras.py` genera las tres figuras con letra legible, solo con entrenamiento y resultados guardados.
+**Qué se comprobó:** compila sin desbordes, se revisó cada diapositiva y las cifras de las tablas coinciden con `resultados/`.
+**Pendiente:** revisión de otro integrante, guion y ensayo.
