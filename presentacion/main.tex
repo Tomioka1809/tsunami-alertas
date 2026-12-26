@@ -1,0 +1,34 @@
+\documentclass[xcolor={svgnames,table},t]{beamer}
+
+%% Plantilla guinda (paleta "vino" en estilo.tex), tema Madrid y escudos UNSAAC.
+%% Exposición: 10 minutos y participan los tres.
+\input{estilo}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\logo{\includegraphics[height=0.72cm]{Escudo_UNSAAC.png}}
+
+\section{Sección}
+
+\begin{frame}{Título de la diapositiva}
+  \begin{columns}[T,onlytextwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{block}{Bloque}
+      \begin{itemize}
+        \item Idea principal.
+        \item \enfasis{Resaltado}.
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \tarjeta{Tarjeta}{\centering \dato{00}\\[2pt] descripción de la cifra}
+  \end{column}
+  \end{columns}
+  \fuente{Fuente: archivo de \texttt{resultados/}.}
+\end{frame}
+
+\end{document}

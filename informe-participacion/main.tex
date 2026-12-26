@@ -1,0 +1,89 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[a4paper,landscape,margin=1.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.4}
+
+%% =====================================================
+%% DATOS DEL INFORME: completar aquí
+%% =====================================================
+\newcommand{\asignatura}{APRENDIZAJE AUTOMÁTICO}
+\newcommand{\semestre}{2026-II}
+\newcommand{\informenro}{3}
+\newcommand{\grupo}{1}              % Nombre del grupo
+\newcommand{\coordinador}{Achahui Jiménez, Eduardo Sebastián}        % Apellidos y nombres del coordinador
+\newcommand{\fechaauto}{26 de diciembre de 2026}
+
+%% Integrantes en orden alfabético: tareas, cumplimiento (%) y aporte global (%)
+\newcommand{\integranteA}{Achahui Jiménez, Eduardo Sebastián}
+\newcommand{\tareasA}{Auditoría del preprocesamiento; línea base y regresión logística; comparación de modelos y verificación del modelo final; Colab único; evaluación final en prueba; requisitos, restricciones y medición de eficiencia; redacción e integración del \emph{paper}; guion y exposición.}
+\newcommand{\cumplimientoA}{100 \%}
+\newcommand{\aporteA}{33 \%}
+
+\newcommand{\integranteB}{Medma Canlla, Luis David}
+\newcommand{\tareasB}{Máquina de vectores de soporte y análisis de errores; agrupación K-means y validación por región; revisión cruzada de cuadernos, calibración y umbral; control de versiones de librerías; protocolo de evaluación en prueba; verificación del cuaderno en Google Colab; diapositivas y exposición.}
+\newcommand{\cumplimientoB}{100 \%}
+\newcommand{\aporteB}{33 \%}
+
+\newcommand{\integranteC}{Quispe Llavilla, Jhon Andherson}
+\newcommand{\tareasC}{Estructura del repositorio y análisis exploratorio; auditoría del preprocesamiento; bosque aleatorio y \emph{gradient boosting}; implementación del modelo final congelado; correcciones del Colab; revisión del \emph{paper}; informe de participación y plantilla de diapositivas; exposición.}
+\newcommand{\cumplimientoC}{100 \%}
+\newcommand{\aporteC}{33 \%}
+
+\begin{document}
+
+\begin{center}
+    \includegraphics[height=1.2cm]{images/escudo.png}\\[0.15cm]
+    {\large\textbf{UNIVERSIDAD NACIONAL DE SAN ANTONIO ABAD DEL CUSCO}}\\[0.25cm]
+    {\textbf{ASIGNATURA}}\\[0.1cm]
+    {\large\textbf{\asignatura}}\\[0.1cm]
+    {\textbf{SEMESTRE \semestre}}\\[0.3cm]
+    {\Large\textbf{INFORME DE DESEMPEÑO DE GRUPO}}\\[0.15cm]
+    {\textbf{PROYECTO SEMESTRAL CON FINES DE MEDICIÓN DE RESULTADOS DEL ESTUDIANTE -- ICACIT}}
+\end{center}
+
+\vspace{0.25cm}
+
+\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.6cm}|X|}
+\hline
+GRUPO & \grupo \\
+\hline
+COORDINADOR & \coordinador \\
+\hline
+INFORME NRO: & \informenro \\
+\hline
+\end{tabularx}
+
+\vspace{0.25cm}
+
+{\renewcommand{\tabularxcolumn}[1]{m{#1}}
+\newcommand{\alto}{\rule[-0.7cm]{0pt}{1.6cm}}% altura mínima de cada fila
+\begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}m{0.9cm}|>{\raggedright\arraybackslash}m{6.0cm}|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}m{3.4cm}|>{\centering\arraybackslash}m{3.4cm}|}
+\hline
+\small\textbf{NRO} &
+\small\textbf{INTEGRANTE} \newline {\footnotesize (Apellidos y nombres) \newline *orden alfabético} &
+\small\textbf{TAREAS ASIGNADAS} &
+\footnotesize\textbf{CUMPLIMIENTO DE TAREAS (\%)} &
+\footnotesize\textbf{APORTE GLOBAL AL PROYECTO (\%)} \\
+\hline
+1\alto & \integranteA & \tareasA & \cumplimientoA & \aporteA \\
+\hline
+2\alto & \integranteB & \tareasB & \cumplimientoB & \aporteB \\
+\hline
+3\alto & \integranteC & \tareasC & \cumplimientoC & \aporteC \\
+\hline
+\end{tabularx}}
+
+\vspace{0.25cm}
+
+Este reporte corresponde a una autoevaluación realizada por el grupo en fecha: \fechaauto
+
+\end{document}
