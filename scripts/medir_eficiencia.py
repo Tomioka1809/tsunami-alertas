@@ -1,4 +1,10 @@
-"""Medición exploratoria en train; no usa la partición de prueba."""
+"""Medición exploratoria en train; no usa la partición de prueba.
+
+Uso: PYTHONPATH=src python scripts/medir_eficiencia.py --salida resultados/eficiencia_local.json
+Dependencias: requirements-medicion.txt. Los hiperparámetros fijos son los elegidos con más
+frecuencia en `parametros_por_fold` de los resultados registrados.
+"""
+import argparse
 import json
 import os
 import platform
@@ -35,9 +41,11 @@ def resumen(valores):
 
 def main():
     import codecarbon
-    ruta = ROOT / 'resultados' / 'eficiencia.json'
+    argumentos = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    argumentos.add_argument('--salida', type=Path, default=ROOT / 'resultados' / 'eficiencia.json')
+    ruta = argumentos.parse_args().salida
     if ruta.exists():
-        raise SystemExit(f'El resultado ya existe: {ruta}. Conserve el registro original y use otra copia para medir.')
+        raise SystemExit(f'El resultado ya existe: {ruta}. Conserve el registro original y use --salida con otro nombre.')
     proc = psutil.Process()
     resultado = {'fecha_utc': datetime.now(timezone.utc).isoformat(), 'datos': 'solo train; mismo lote para inferencia; sin métricas predictivas',
                  'filas_train': len(y), 'repeticiones': 10, 'pais_estimado': 'PER',
@@ -73,6 +81,9 @@ def main():
         resultado['modelos'][nombre] = {'parametros': params, 'ajuste_segundos': resumen(tiempos_fit), 'inferencia_segundos': resumen(tiempos_pred), 'rss_pico_mib': resumen(memorias), 'emisiones_kg_co2eq_10_corridas': emisiones, 'metodos_codecarbon': metodos,
                                           'codecarbon_cpu_model': getattr(data, 'cpu_model', None), 'codecarbon_cpu_power_w': getattr(data, 'cpu_power', None), 'codecarbon_energia_cpu_kwh': getattr(data, 'cpu_energy', None), 'codecarbon_energia_total_kwh': getattr(data, 'energy_consumed', None)}
         print(nombre, flush=True)
+    resultado['advertencias_medicion'] = ['RAM estimada por CodeCarbon. País PER supuesto.']
+    if any('Cpu Load' in m for r in resultado['modelos'].values() for m in r['metodos_codecarbon']):
+        resultado['advertencias_medicion'].append('CPU sin contador de energía disponible: CodeCarbon estimó por carga (cpu_load).')
     ruta.write_text(json.dumps(resultado, ensure_ascii=False, indent=2, allow_nan=False) + '\n', encoding='utf-8')
 
 if __name__ == '__main__':

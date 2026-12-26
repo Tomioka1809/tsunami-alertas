@@ -1,5 +1,8 @@
 """El Colab solo lee resultados guardados. Los de esta prueba son simulados con filas de train."""
+import base64
+import gzip
 import json
+import re
 import shutil
 
 import pytest
@@ -55,3 +58,11 @@ def test_rechaza_una_evaluacion_incompleta(simulada):
     ruta.write_text(json.dumps(estado), encoding="utf-8")
     with pytest.raises(SystemExit, match="completa"):
         colab.comprobar(simulada)
+
+
+def test_los_archivos_incluidos_coinciden_con_el_repositorio():
+    fuente = next(f for f in fuentes(colab.CUADERNO) if "ARCHIVOS = {" in f)
+    archivos = json.loads(re.search(r"ARCHIVOS = (\{.*?\})\n", fuente)[1])
+    for ruta, contenido in archivos.items():
+        incluido = gzip.decompress(base64.b64decode(contenido)).replace(b"\r\n", b"\n")
+        assert incluido == (datos.RAIZ / ruta).read_bytes().replace(b"\r\n", b"\n"), ruta
