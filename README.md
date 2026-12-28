@@ -19,4 +19,4 @@ pytest
 
 Paper: `cd paper && tectonic main.tex`, o subir la carpeta `paper/` a Overleaf.
 
-Reglas de trabajo: [AGENTS.md](AGENTS.md).
+Reglas de trabajo archivadas: [AGENTS.md](docs/archivo/reglas-agentes/AGENTS.md).
