@@ -1,0 +1,43 @@
+sklearn 1.7.1
+
+1. Rejilla de C (CV anidada)
+[0.1, 1.0] PR 0.7116 ± 0.0521 [1.0, 1.0, 1.0, 1.0, 1.0]
+[0.01, 0.1, 1.0, 10.0, 100.0] PR 0.7204 ± 0.0564 [100.0, 100.0, 100.0, 10.0, 100.0]
+
+2. Umbral único con todo el train
+rejilla [0.1, 1.0] -> C = 1.0
+   3 folds | semilla 42: umbral 0.0798, FP 215 | 20 particiones: umbral 0.0632-0.0912 (mediana 0.0775), FP 199-262
+   5 folds | semilla 42: umbral 0.0803, FP 214 | 20 particiones: umbral 0.0641-0.0885 (mediana 0.0794), FP 203-259
+  10 folds | semilla 42: umbral 0.0854, FP 207 | 20 particiones: umbral 0.0698-0.0947 (mediana 0.0781), FP 201-238
+rejilla [0.01, 0.1, 1.0, 10.0, 100.0] -> C = 10.0
+   3 folds | semilla 42: umbral 0.0788, FP 200 | 20 particiones: umbral 0.0560-0.0870 (mediana 0.0742), FP 197-262
+   5 folds | semilla 42: umbral 0.0766, FP 209 | 20 particiones: umbral 0.0596-0.0873 (mediana 0.0772), FP 199-254
+  10 folds | semilla 42: umbral 0.0845, FP 203 | 20 particiones: umbral 0.0716-0.0907 (mediana 0.0762), FP 196-221
+
+3. Coeficientes (todo train, variables escaladas)
+resto__mag_x_superficial        4.38
+resto__mag                      1.77
+resto__depth_log               -0.44
+categoricas__magType_md         0.24
+asimetricas__horizontalError    0.20
+categoricas__magType_mb        -0.20
+asimetricas__depthError         0.16
+simetricas__gap                -0.14
+resto__longitude               -0.14
+resto__latitude                 0.08
+categoricas__magType_ml         0.08
+simetricas__rms                -0.07
+categoricas__magType_mww       -0.06
+resto__nst                      0.05
+asimetricas__dmin               0.05
+asimetricas__magError           0.03
+
+4. Intervalo de Wilson 95 % del recall en prueba (42 positivos)
+  36/42 = 0.857 -> [0.722, 0.933]
+  38/42 = 0.905 -> [0.779, 0.962]
+  40/42 = 0.952 -> [0.842, 0.987]
+
+5. CV anidada según cómo se fije el umbral (3 folds internos)
+  una partición (semilla 42)   recall 0.904 precisión 0.393 FN 16 FP 233 umbrales 0.0537-0.0931
+  mediana de 20 particiones    recall 0.904 precisión 0.393 FN 16 FP 233 umbrales 0.0644-0.0909
+  umbral final (mediana, todo el train): 0.0775
